@@ -21,7 +21,7 @@ if (!is_file($configFile)) {
 }
 $GLOBALS['__config'] = require $configFile;
 
-foreach (['helpers', 'logger', 'i18n', 'db', 'session', 'csrf', 'settings', 'validator', 'upload', 'auth'] as $core) {
+foreach (['helpers', 'logger', 'i18n', 'db', 'session', 'csrf', 'settings', 'forms', 'validator', 'upload', 'auth'] as $core) {
     require_once APP_PATH . '/core/' . $core . '.php';
 }
 

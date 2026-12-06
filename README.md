@@ -10,6 +10,8 @@ See [FEATURES.md](FEATURES.md) for scope and [CLAUDE.md](CLAUDE.md) for conventi
    php database/install.php --admin-user=admin --admin-pass=YourStrongPassword
    ```
    (omit `--admin-pass` to get a random one printed; add `--fresh` to drop all tables first — destroys data).
+   Existing database from an earlier phase? Run the migrations in `database/migrations/` in order, e.g.
+   `php database/migrations/001_application_documents.php` (safe to re-run).
 3. **Serve `public/` as the web root.**
    - Laravel Herd: the `public/` folder is detected automatically → `http://admission-system.test`
    - or: `php -S localhost:8000 -t public`

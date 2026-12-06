@@ -46,9 +46,10 @@ return [
     'error.500'      => 'Something went wrong. Check storage/logs for details.',
     'error.home'     => 'Back to dashboard',
 
-    'upload.required' => 'Please choose an image.',
+    'upload.required' => 'Please choose a file.',
     'upload.too_large'=> 'The file is too large.',
     'upload.bad_type' => 'Only JPG or PNG images are allowed.',
+    'upload.bad_type_pdf' => 'Only JPG, PNG or PDF files are allowed.',
     'upload.failed'   => 'Upload failed. Please try again.',
 
     'validation.required'  => ':label is required.',

@@ -25,7 +25,8 @@ Single multi-section form, Bangla labels, client + server validation.
 - Date of birth
 - Gender (male / female / other)
 - Mobile number (BD format `01XXXXXXXXX`)
-- Passport-size photo upload (JPG/PNG, ≤ 300 KB) 
+- Passport-size photo upload (JPG/PNG, ≤ 300 KB)
+- Documents: confirmation fee screenshot, SSC transcript/marksheet (image or PDF), payment proof screenshot (≤ 1 MB each)
 - Address: present (+ permanent, "same as present" checkbox) 
 
 **Academic (SSC / equivalent)**
@@ -74,14 +75,79 @@ Single multi-section form, Bangla labels, client + server validation.
 ## 8. Database (draft tables)
 `admins`, `departments`, `shifts`, `boards`, `admission_sessions`, `applications` (personal + SSC + dept/shift + status + credentials), `application_status_history`, `payments`, `receipts`, `settings`, `login_attempts`, `activity_logs`.
 
-## 9. Delivery phases
-1. **Foundation** — folder structure, config, PDO bootstrap, schema + seed, i18n helper, session/CSRF/auth core, Tailwind setup, base layouts.
-2. **Public + Admission** — home page, registration form, validation, photo upload, account creation, success page.
-3. **Student panel** — login, dashboard, status view, payment submission, key change.
-4. **Admin panel (core)** — login, dashboard, application list/detail, status change, payment verification.
-5. **Documents** — admission form and money receipt (print/PDF) for student and admin.
-6. **Admin (management)** — master data/settings, admin users, CSV export, activity log.
-7. **Hardening & QA** — security review, responsive/accessibility pass, sample data, README/setup guide.
+## 9. Delivery phases — progress checklist
+Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
+
+**Overall: Phases 1–2 of 7 complete**
+
+### Phase 1 — Foundation ✅ (commit `980dfa4`)
+- [x] Folder structure, `.gitignore`, README, CLAUDE.md
+- [x] Config files (`config.php` / `config.example.php`)
+- [x] PDO bootstrap, query helpers, error handling and logging
+- [x] Database schema (12 tables) + seed data (departments, shifts, boards, session, settings)
+- [x] CLI installer (`database/install.php`) + first admin account
+- [x] i18n: Bangla (student) and English (admin) language files
+- [x] Session hardening (separate student/admin sessions, idle timeout), flash messages
+- [x] CSRF protection, security headers (CSP etc.)
+- [x] Auth core: student login (year + roll + key), admin login, rate limiting, activity log helper
+- [x] Validator, image upload helper, Bangla digit helpers, security-key generator
+- [x] Tailwind v4 standalone build, brand palette from logo, self-hosted Bangla font
+- [x] Base layouts: public/student header+footer, admin sidebar layout, error page
+- [x] Home page (instructions, Admission + Login buttons, closed-admission state)
+
+### Phase 2 — Public site + Admission form ✅
+- [x] Admission page `/admission/` (blocked with message when admission is closed)
+- [x] Personal section: name (bn/en), father (bn/en), mother (bn/en), DOB, gender, mobile, email
+- [x] Address section: present + permanent ("same as present" checkbox)
+- [x] SSC section: passing year, roll, board, registration no, GPA, group
+- [x] Department + shift selection (from DB; seat limits are not shown or enforced — decide later with merit/seat rules)
+- [x] Photo upload (JPG/PNG, max 300 KB) with preview
+- [x] Document uploads (all required, max 1 MB each): **নিশ্চায়ন ফি এর স্ক্রিনশট** (confirmation fee screenshot, JPG/PNG), **এসএসসি ট্রান্সক্রিপ্ট / মার্কশিট** (JPG/PNG/PDF), **পেমেন্ট প্রমাণ** (payment proof screenshot, JPG/PNG) — instant client-side check + server MIME check, all-or-nothing storage
+- [x] Server-side validation + friendly Bangla errors, old-input retention
+- [x] Duplicate-application check (same session + SSC year + roll)
+- [x] Save application in a DB transaction; generate Application ID (`FPI-2026-000123`)
+- [x] Auto-generate security key (hashed in DB), status history row
+- [x] Success page: show key once with copy button + responsibility warning
+- [x] Private file-serving endpoints for photo + 3 documents (`student/file.php`, `admin/file.php?id=`; uploads live outside web root)
+
+### Phase 3 — Student panel (Bangla)
+- [ ] Student login page (year + roll + key), logout, lockout message
+- [ ] Dashboard: summary card, photo, admission status badge
+- [ ] Status timeline (history + admin remarks)
+- [ ] Payment: fee info, submit transaction ID / method / date, payment status (payment-proof screenshot is already collected at admission; show it here and link it to the payment record)
+- [ ] Edit application while status is Pending (limited fields)
+- [ ] Links to print pages (form, receipt) with availability rules
+
+### Phase 4 — Admin panel core (English)
+- [ ] Admin login/logout, session timeout, change own password
+- [ ] Dashboard: totals, counts by status/department/shift, recent applications
+- [ ] Applications list: search, filters, pagination
+- [ ] Application detail: all data + photo + the 3 uploaded documents (open in new tab) + history
+- [ ] Change status with remark (writes history + activity log)
+- [ ] Verify / reject payment (creates receipt on verify)
+- [ ] Regenerate student security key (shown once to admin)
+
+### Phase 5 — Printable documents
+- [ ] Admission form print page (A4, Bangla, photo, signature areas) — student URL
+- [ ] Money receipt print page (receipt no., amount, date) — student URL, only after payment verified
+- [ ] Same documents for admin (any application)
+- [ ] Print CSS polish + "Print / Save as PDF" button
+
+### Phase 6 — Admin management
+- [ ] Departments CRUD (names bn/en, seats, active, order)
+- [ ] Shifts and boards management
+- [ ] Admission session + fee + open/close dates
+- [ ] Instructions text and institute info editor
+- [ ] Admin users (create, disable, reset password, roles)
+- [ ] CSV export of filtered applications
+- [ ] Activity log viewer
+
+### Phase 7 — Hardening & QA
+- [ ] Security review (SQLi/XSS/CSRF/upload/session/authorization checks)
+- [ ] Authorization tests: student can only see own data
+- [ ] Mobile responsive + accessibility pass
+- [ ] Sample/demo data script
+- [ ] Final README / deployment guide (Apache/Nginx, production config)
 
 ## 10. Confirmed decisions
 1. **Security key is auto-generated** after registration completes (random, e.g. 8 chars, no ambiguous characters). Shown **once** on the success page with a copy button and a warning that the student is responsible for saving it. Stored hashed only; it cannot be recovered. Login = SSC passing year + SSC roll + security key. (Admin can regenerate a new key for a student on request; old key is invalidated.)

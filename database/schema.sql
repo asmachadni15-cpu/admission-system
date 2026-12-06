@@ -76,6 +76,9 @@ CREATE TABLE IF NOT EXISTS applications (
     present_address   VARCHAR(255) NOT NULL,
     permanent_address VARCHAR(255) NOT NULL,
     photo_path        VARCHAR(255) NULL,
+    doc_confirmation_path VARCHAR(255) NULL,   -- confirmation fee screenshot
+    doc_transcript_path   VARCHAR(255) NULL,   -- SSC transcript / marksheet (image or PDF)
+    doc_payment_path      VARCHAR(255) NULL,   -- payment proof screenshot
 
     ssc_year          SMALLINT UNSIGNED NOT NULL,
     ssc_roll          VARCHAR(20) NOT NULL,

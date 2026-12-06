@@ -27,5 +27,6 @@ return [
     'upload' => [
         'dir'         => dirname(__DIR__, 2) . '/storage/uploads',
         'photo_max_kb' => 300,
+        'doc_max_kb'   => 1024,   // screenshots / transcript (server upload_max_filesize must be larger)
     ],
 ];
