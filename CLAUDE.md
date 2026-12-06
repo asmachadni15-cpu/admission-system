@@ -79,4 +79,6 @@ admission-system/
 3. Keep code simple and readable; avoid speculative abstractions. No new dependencies without asking.
 4. After each phase: summarise what was built, how to run/test it, and anything deferred.
 5. Do not commit unless asked. Never commit `config.php`, uploads, or real data.
-6. Local run: `php -S localhost:8000 -t public` (PHP built-in server) with a local MySQL database.
+6. Local run: `php -S localhost:8000 -t public` (PHP built-in server) with a local MySQL database. See [README.md](README.md).
+7. Dev environment: Laravel Herd (PHP 8.4 at `%USERPROFILE%\.config\herd\bin\php84\php.exe`, not on PATH) + MySQL on 3306. There is no `mysql` CLI; use `php database/install.php` or PDO scripts. Rebuild CSS after changing views/classes: `tools/tailwindcss.exe -i src/input.css -o public/assets/css/app.css --minify`.
+8. Pages declare `const PANEL = 'public'|'student'|'admin';` then `require __DIR__ . '/../app/bootstrap.php';`. Use `render('layout/site_header', ['title' => ...])` / `render('layout/admin_header', [...])` and the matching footer.

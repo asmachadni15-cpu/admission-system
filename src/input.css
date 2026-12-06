@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@source "../app/views";
+@source "../public";
+
+/* ---------- Fonts (self-hosted) ---------- */
+@font-face {
+  font-family: "Noto Sans Bengali";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/noto-sans-bengali-bengali.woff2") format("woff2");
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1, U+11DF0-11DF1;
+}
+@font-face {
+  font-family: "Noto Sans Bengali";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/noto-sans-bengali-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Brand palette (from logo.png): green primary, red accent, navy ink ---------- */
+@theme {
+  --font-sans: "Noto Sans Bengali", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand-50:  #f1f8f2;
+  --color-brand-100: #dcefdf;
+  --color-brand-200: #bcdfc2;
+  --color-brand-500: #3a9548;
+  --color-brand-600: #2e7d3a;
+  --color-brand-700: #266530;
+  --color-brand-800: #1f5128;
+
+  --color-accent-50:  #fef2f2;
+  --color-accent-100: #fde3e3;
+  --color-accent-500: #e03a3f;
+  --color-accent-600: #d4262c;
+  --color-accent-700: #b01e23;
+
+  --color-ink-50:  #f4f6fb;
+  --color-ink-100: #e6eaf4;
+  --color-ink-300: #a9b4d0;
+  --color-ink-500: #4a5b8c;
+  --color-ink-700: #243a73;
+  --color-ink-900: #14213d;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-slate-50 text-ink-900 antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
+}
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50; }
+
+@utility badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium; }
+
+@utility alert { @apply rounded-md border px-4 py-3 text-sm; }
+
+/* ---------- Reusable components ---------- */
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+
+  .card { @apply rounded-lg border border-slate-200 bg-white shadow-sm; }
+  .card-body { @apply p-5 sm:p-6; }
+
+  .btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+  .btn-secondary { @apply btn border border-slate-300 bg-white text-ink-900 hover:bg-slate-50; }
+  .btn-danger { @apply btn bg-accent-600 text-white hover:bg-accent-700; }
+  .btn-lg { @apply px-6 py-3 text-base; }
+
+  .label { @apply mb-1 block text-sm font-medium text-ink-900; }
+  .input { @apply block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-ink-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600; }
+  .input-error { @apply border-accent-600 focus:border-accent-600 focus:ring-accent-600; }
+  .field-error { @apply mt-1 text-xs text-accent-700; }
+  .hint { @apply mt-1 text-xs text-slate-500; }
+  .req { @apply text-accent-600; }
+
+  .section-title { @apply mb-4 border-b border-slate-200 pb-2 text-base font-semibold text-ink-700; }
+
+  .badge-gray   { @apply badge bg-slate-100 text-slate-700; }
+  .badge-blue   { @apply badge bg-ink-100 text-ink-700; }
+  .badge-green  { @apply badge bg-brand-100 text-brand-800; }
+  .badge-red    { @apply badge bg-accent-100 text-accent-700; }
+  .badge-amber  { @apply badge bg-amber-100 text-amber-800; }
+
+  .alert-success { @apply alert border-brand-200 bg-brand-50 text-brand-800; }
+  .alert-error   { @apply alert border-accent-100 bg-accent-50 text-accent-700; }
+  .alert-info    { @apply alert border-ink-100 bg-ink-50 text-ink-700; }
+  .alert-warning { @apply alert border-amber-200 bg-amber-50 text-amber-800; }
+
+  .table-simple { @apply w-full text-left text-sm; }
+  .table-simple th { @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600; }
+  .table-simple td { @apply border-b border-slate-100 px-3 py-2.5; }
+}
+
+/* ---------- Print (A4) ---------- */
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-page { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; }
+}

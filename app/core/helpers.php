@@ -1,0 +1,184 @@
+<?php
+declare(strict_types=1);
+
+/** Read a config value using dot notation: config('db.host'). */
+function config(string $key, mixed $default = null): mixed
+{
+    $value = $GLOBALS['__config'] ?? [];
+    foreach (explode('.', $key) as $part) {
+        if (!is_array($value) || !array_key_exists($part, $value)) {
+            return $default;
+        }
+        $value = $value[$part];
+    }
+    return $value;
+}
+
+/** HTML-escape for output. */
+function e(mixed $value): string
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/** Absolute URL path for an app path: url('student/login.php'). */
+function url(string $path = ''): string
+{
+    return rtrim((string)config('app.base_path', ''), '/') . '/' . ltrim($path, '/');
+}
+
+/** URL of a static asset, with a cache-busting version. */
+function asset(string $path): string
+{
+    $file = APP_ROOT . '/public/assets/' . ltrim($path, '/');
+    $v = is_file($file) ? '?v=' . filemtime($file) : '';
+    return url('assets/' . ltrim($path, '/')) . $v;
+}
+
+function redirect(string $path): never
+{
+    $target = preg_match('#^https?://#i', $path) ? url('') : url($path);
+    header('Location: ' . $target);
+    exit;
+}
+
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['SERVER_PORT'] ?? '') === '443');
+}
+
+/** Client IP. Only REMOTE_ADDR is trusted (forwarded headers are spoofable). */
+function client_ip(): string
+{
+    return substr((string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
+}
+
+function is_post(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+}
+
+/** Trimmed POST value. */
+function post(string $key, string $default = ''): string
+{
+    $v = $_POST[$key] ?? $default;
+    return is_string($v) ? trim($v) : $default;
+}
+
+/** Render an app/views/*.php file with variables. */
+function render(string $view, array $vars = []): void
+{
+    extract($vars, EXTR_SKIP);
+    require APP_PATH . '/views/' . $view . '.php';
+}
+
+function http_error(int $code, ?string $message = null): never
+{
+    http_response_code($code);
+    $fallback = [
+        400 => 'Bad request', 403 => 'Forbidden', 404 => 'Page not found',
+        419 => 'Session expired', 429 => 'Too many requests', 500 => 'Something went wrong',
+    ];
+    $msg = $message ?? (function_exists('t') && PANEL !== 'admin'
+        ? t('error.' . $code, [], $fallback[$code] ?? 'Error')
+        : ($fallback[$code] ?? 'Error'));
+    render('partials/error', ['code' => $code, 'message' => $msg]);
+    exit;
+}
+
+function send_security_headers(): void
+{
+    if (PHP_SAPI === 'cli' || headers_sent()) {
+        return;
+    }
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; "
+        . "script-src 'self'; font-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'");
+    if (is_https()) {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+    header('Cache-Control: no-store');
+}
+
+/* ---------- Bangla / English digit helpers ---------- */
+
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+/** 123 -> ১২৩ */
+function bn_digits(string|int|float|null $value): string
+{
+    return str_replace(range(0, 9), BN_DIGITS, (string)$value);
+}
+
+/** ১২৩ -> 123 (use on user input before validating numbers). */
+function en_digits(string $value): string
+{
+    return str_replace(BN_DIGITS, range(0, 9), $value);
+}
+
+/** Display digits according to the current panel (Bangla for students, plain for admin). */
+function num(string|int|float|null $value): string
+{
+    return PANEL === 'admin' ? (string)$value : bn_digits($value);
+}
+
+/** Format a Y-m-d[ H:i:s] date as d/m/Y (digits localised). */
+function format_date(?string $date, bool $withTime = false): string
+{
+    if ($date === null || $date === '' || str_starts_with($date, '0000')) {
+        return '';
+    }
+    $ts = strtotime($date);
+    if ($ts === false) {
+        return '';
+    }
+    return num(date($withTime ? 'd/m/Y h:i A' : 'd/m/Y', $ts));
+}
+
+/* ---------- Security key ---------- */
+
+/** Random, unambiguous (no 0/O/1/I/L) security key. */
+function generate_security_key(?int $length = null): string
+{
+    $length ??= (int)config('security.key_length', 8);
+    $alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $key = '';
+    for ($i = 0; $i < $length; $i++) {
+        $key .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+    }
+    return $key;
+}
+
+/** Show a key as XXXX-XXXX. */
+function format_security_key(string $key): string
+{
+    return implode('-', str_split($key, 4));
+}
+
+/** Canonical form used for hashing/verifying: upper-case alphanumerics only. */
+function normalize_security_key(string $input): string
+{
+    return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', en_digits($input)) ?? '');
+}
+
+/* ---------- Old input ---------- */
+
+function flash_old(array $data): void
+{
+    unset($data['_csrf'], $data['security_key'], $data['password']);
+    $_SESSION['_old'] = $data;
+}
+
+function old(string $key, string $default = ''): string
+{
+    static $old = null;
+    if ($old === null) {
+        $old = $_SESSION['_old'] ?? [];
+        unset($_SESSION['_old']);
+    }
+    $v = $old[$key] ?? $default;
+    return is_string($v) ? $v : $default;
+}

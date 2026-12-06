@@ -1,0 +1,218 @@
+<?php
+declare(strict_types=1);
+
+/* ======================================================================
+ * Rate limiting (table login_attempts) — failed attempts only
+ * ==================================================================== */
+
+function login_locked(string $scope, string $identifier): bool
+{
+    $minutes = (int)config('security.lockout_minutes', 15);
+    $since = date('Y-m-d H:i:s', time() - $minutes * 60);
+
+    $byIdent = (int)db_value(
+        'SELECT COUNT(*) FROM login_attempts WHERE scope = ? AND identifier = ? AND created_at >= ?',
+        [$scope, $identifier, $since]
+    );
+    if ($byIdent >= (int)config('security.max_attempts', 5)) {
+        return true;
+    }
+    $byIp = (int)db_value(
+        'SELECT COUNT(*) FROM login_attempts WHERE scope = ? AND ip = ? AND created_at >= ?',
+        [$scope, client_ip(), $since]
+    );
+    return $byIp >= (int)config('security.max_attempts_ip', 20);
+}
+
+function login_failed(string $scope, string $identifier): void
+{
+    db_query(
+        'INSERT INTO login_attempts (scope, identifier, ip) VALUES (?, ?, ?)',
+        [$scope, substr($identifier, 0, 100), client_ip()]
+    );
+    // Opportunistic cleanup of old rows.
+    if (random_int(1, 50) === 1) {
+        db_query('DELETE FROM login_attempts WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 86400)]);
+    }
+}
+
+function login_succeeded(string $scope, string $identifier): void
+{
+    db_query('DELETE FROM login_attempts WHERE scope = ? AND identifier = ?', [$scope, $identifier]);
+}
+
+/** Verify against a dummy hash so "unknown user" takes as long as "wrong password". */
+function dummy_verify(string $secret): void
+{
+    static $hash = null;
+    $hash ??= password_hash('dummy-secret', PASSWORD_DEFAULT);
+    password_verify($secret, $hash);
+}
+
+/* ======================================================================
+ * Student (identified by SSC passing year + SSC roll + security key)
+ * ==================================================================== */
+
+/**
+ * @return true|string true on success, otherwise an error code: 'locked' | 'invalid'
+ */
+function student_login(string $year, string $roll, string $key): true|string
+{
+    $year = en_digits(trim($year));
+    $roll = en_digits(trim($roll));
+    $key  = normalize_security_key($key);
+    $ident = $year . ':' . $roll;
+
+    if (!preg_match('/^(19|20)\d{2}$/', $year) || !preg_match('/^\d{1,20}$/', $roll) || $key === '') {
+        return 'invalid';
+    }
+    if (login_locked('student', $ident)) {
+        return 'locked';
+    }
+
+    $rows = db_all(
+        'SELECT id, security_key_hash FROM applications
+         WHERE ssc_year = ? AND ssc_roll = ? AND deleted_at IS NULL ORDER BY id DESC',
+        [(int)$year, $roll]
+    );
+    $matched = null;
+    foreach ($rows as $row) {
+        if (password_verify($key, $row['security_key_hash'])) {
+            $matched = (int)$row['id'];
+            break;
+        }
+    }
+    if ($matched === null) {
+        if (!$rows) {
+            dummy_verify($key);
+        }
+        login_failed('student', $ident);
+        return 'invalid';
+    }
+
+    login_succeeded('student', $ident);
+    session_rotate();
+    $_SESSION['student_id'] = $matched;
+    unset($_SESSION['_csrf']);
+    return true;
+}
+
+/** Logged-in student's application row (without the key hash), or null. */
+function current_student(): ?array
+{
+    static $cache = [];
+    $id = $_SESSION['student_id'] ?? null;
+    if (!$id) {
+        return null;
+    }
+    if (!array_key_exists($id, $cache)) {
+        $row = db_row('SELECT * FROM applications WHERE id = ? AND deleted_at IS NULL', [(int)$id]);
+        if ($row) {
+            unset($row['security_key_hash']);
+        }
+        $cache[$id] = $row;
+    }
+    if ($cache[$id] === null) {
+        unset($_SESSION['student_id']);
+    }
+    return $cache[$id];
+}
+
+function require_student(): array
+{
+    $s = current_student();
+    if ($s === null) {
+        flash('info', t('auth.login_required'));
+        redirect('student/login.php');
+    }
+    return $s;
+}
+
+function student_logout(): void
+{
+    session_end();
+}
+
+/* ======================================================================
+ * Admin (username + password)
+ * ==================================================================== */
+
+/**
+ * @return true|string true on success, otherwise 'locked' | 'invalid'
+ */
+function admin_login(string $username, string $password): true|string
+{
+    $username = strtolower(trim($username));
+    if ($username === '' || $password === '' || strlen($password) > 200) {
+        return 'invalid';
+    }
+    if (login_locked('admin', $username)) {
+        return 'locked';
+    }
+
+    $admin = db_row('SELECT id, password_hash, is_active FROM admins WHERE username = ?', [$username]);
+    if (!$admin) {
+        dummy_verify($password);
+    }
+    if (!$admin || !(int)$admin['is_active'] || !password_verify($password, $admin['password_hash'])) {
+        login_failed('admin', $username);
+        return 'invalid';
+    }
+
+    login_succeeded('admin', $username);
+    if (password_needs_rehash($admin['password_hash'], PASSWORD_DEFAULT)) {
+        db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $admin['id']]);
+    }
+    db_query('UPDATE admins SET last_login_at = NOW() WHERE id = ?', [$admin['id']]);
+    session_rotate();
+    $_SESSION['admin_id'] = (int)$admin['id'];
+    unset($_SESSION['_csrf']);
+    return true;
+}
+
+function current_admin(): ?array
+{
+    static $cache = [];
+    $id = $_SESSION['admin_id'] ?? null;
+    if (!$id) {
+        return null;
+    }
+    if (!array_key_exists($id, $cache)) {
+        $row = db_row(
+            'SELECT id, username, full_name, email, role FROM admins WHERE id = ? AND is_active = 1',
+            [(int)$id]
+        );
+        $cache[$id] = $row;
+    }
+    if ($cache[$id] === null) {
+        unset($_SESSION['admin_id']);
+    }
+    return $cache[$id];
+}
+
+/** @param string|null $role require this role (e.g. 'super_admin'); null = any admin */
+function require_admin(?string $role = null): array
+{
+    $a = current_admin();
+    if ($a === null) {
+        redirect('admin/login.php');
+    }
+    if ($role !== null && $a['role'] !== $role) {
+        http_error(403);
+    }
+    return $a;
+}
+
+function admin_logout(): void
+{
+    session_end();
+}
+
+/** Record an admin action in activity_logs. */
+function log_activity(string $action, ?string $entity = null, ?int $entityId = null, ?string $details = null): void
+{
+    db_query(
+        'INSERT INTO activity_logs (admin_id, action, entity, entity_id, details, ip) VALUES (?, ?, ?, ?, ?, ?)',
+        [$_SESSION['admin_id'] ?? null, $action, $entity, $entityId, $details, client_ip()]
+    );
+}
