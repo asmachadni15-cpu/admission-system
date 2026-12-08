@@ -78,7 +78,7 @@ Single multi-section form, Bangla labels, client + server validation.
 ## 9. Delivery phases — progress checklist
 Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 
-**Overall: Phases 1–2 of 7 complete**
+**Overall: Phases 1–3 of 7 complete**
 
 ### Phase 1 — Foundation ✅ (commit `980dfa4`)
 - [x] Folder structure, `.gitignore`, README, CLAUDE.md
@@ -110,13 +110,14 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Success page: show key once with copy button + responsibility warning
 - [x] Private file-serving endpoints for photo + 3 documents (`student/file.php`, `admin/file.php?id=`; uploads live outside web root)
 
-### Phase 3 — Student panel (Bangla)
-- [ ] Student login page (year + roll + key), logout, lockout message
-- [ ] Dashboard: summary card, photo, admission status badge
-- [ ] Status timeline (history + admin remarks)
-- [ ] Payment: fee info, submit transaction ID / method / date, payment status (payment-proof screenshot is already collected at admission; show it here and link it to the payment record)
-- [ ] Edit application while status is Pending (limited fields)
-- [ ] Links to print pages (form, receipt) with availability rules
+### Phase 3 — Student panel (Bangla) ✅
+- [x] Student login page (year + roll + key), logout, lockout message
+- [x] Dashboard: summary card, photo, admission status badge, own uploaded documents
+- [x] Status timeline (history + admin remarks)
+- [x] Payment: fee info, submit transaction ID / method / date, payment status; admission payment-proof screenshot shown and linked to the payment record (`payments.proof_path`, migration 002)
+- [x] Edit application while status is Pending: mobile, email, addresses; department + shift only while admission is open
+- [x] Links to print pages with availability rules (form: any logged-in student; receipt: verified payment only). The pages are placeholders until Phase 5.
+- [ ] Deferred: student "change security key" (listed in section 4, to be decided)
 
 ### Phase 4 — Admin panel core (English)
 - [ ] Admin login/logout, session timeout, change own password

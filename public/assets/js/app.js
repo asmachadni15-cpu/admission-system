@@ -49,6 +49,15 @@
     }
   });
 
+  // Show/hide a password field: <input type="checkbox" data-reveal="#selector">
+  document.addEventListener('change', function (ev) {
+    var sel = ev.target.getAttribute && ev.target.getAttribute('data-reveal');
+    var field = sel && document.querySelector(sel);
+    if (field) {
+      field.type = ev.target.checked ? 'text' : 'password';
+    }
+  });
+
   // Confirm before submitting: <form data-confirm="Are you sure?">
   document.addEventListener('submit', function (ev) {
     var msg = ev.target.getAttribute && ev.target.getAttribute('data-confirm');

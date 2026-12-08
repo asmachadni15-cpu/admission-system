@@ -1,6 +1,7 @@
 <?php
 // Admin panel strings (English).
 return [
+    'common.money' => 'BDT :amount',
     'site.name'      => 'Feni Polytechnic Institute',
     'site.tagline'   => 'Admission Management',
 

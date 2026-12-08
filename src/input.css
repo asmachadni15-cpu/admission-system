@@ -2,6 +2,7 @@
 
 @source "../app/views";
 @source "../public";
+@source "../app/core";
 
 /* ---------- Fonts (self-hosted) ---------- */
 @font-face {

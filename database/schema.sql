@@ -134,6 +134,7 @@ CREATE TABLE IF NOT EXISTS payments (
     sender_number  VARCHAR(20) NULL,
     amount         DECIMAL(10,2) NOT NULL,
     paid_on        DATE NOT NULL,
+    proof_path     VARCHAR(255) NULL,   -- payment proof screenshot (copied from the application)
     status         ENUM('submitted','verified','rejected') NOT NULL DEFAULT 'submitted',
     note           VARCHAR(255) NULL,
     verified_by    BIGINT UNSIGNED NULL,

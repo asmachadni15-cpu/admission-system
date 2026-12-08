@@ -138,6 +138,30 @@ function format_date(?string $date, bool $withTime = false): string
     return num(date($withTime ? 'd/m/Y h:i A' : 'd/m/Y', $ts));
 }
 
+/** Taka amount for display, e.g. 500 -> "৫০০ টাকা" (student) / "BDT 500" (admin). */
+function money(string|int|float|null $amount): string
+{
+    $value = (float)$amount;
+    return t('common.money', ['amount' => num(number_format($value, floor($value) === $value ? 0 : 2))]);
+}
+
+/* ---------- Status badges (labels from the language file) ---------- */
+
+function status_badge(string $status): string
+{
+    $class = [
+        'pending' => 'badge-amber', 'under_review' => 'badge-blue', 'approved' => 'badge-green',
+        'rejected' => 'badge-red', 'waitlisted' => 'badge-gray',
+    ][$status] ?? 'badge-gray';
+    return '<span class="' . $class . '">' . te('status.' . $status) . '</span>';
+}
+
+function payment_badge(string $status): string
+{
+    $class = ['unpaid' => 'badge-red', 'submitted' => 'badge-amber', 'verified' => 'badge-green'][$status] ?? 'badge-gray';
+    return '<span class="' . $class . '">' . te('payment.' . $status) . '</span>';
+}
+
 /* ---------- Security key ---------- */
 
 /** Random, unambiguous (no 0/O/1/I/L) security key. */
