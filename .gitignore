@@ -6,3 +6,5 @@ storage/logs/*
 tools/
 node_modules/
 .DS_Store
+# Admin CSV exports (applicant data)
+applications-*.csv
