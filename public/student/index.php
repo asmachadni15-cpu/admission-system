@@ -86,23 +86,13 @@ render('layout/site_header', ['title' => t('nav.dashboard')]);
         <div class="space-y-6">
             <section class="card">
                 <div class="card-body">
-                    <h2 class="section-title"><?= te('payment.title') ?></h2>
-                    <div class="mb-3 flex items-center justify-between text-sm">
-                        <span><?= te('payment.fee') ?>: <strong><?= e(money($app['fee_amount'])) ?></strong></span>
-                        <?= payment_badge($app['payment_status']) ?>
-                    </div>
-                    <?php if ($payment && $payment['status'] === 'rejected' && $app['payment_status'] === 'unpaid'): ?>
-                        <p class="alert-error mb-3"><?= te('payment.rejected_notice') ?></p>
-                    <?php endif; ?>
-                    <a href="<?= e(url('student/payment.php')) ?>" class="<?= payment_can_submit($app) ? 'btn-primary' : 'btn-secondary' ?> w-full">
-                        <?= te(payment_can_submit($app) ? 'payment.submit_cta' : 'payment.view') ?>
-                    </a>
-                </div>
-            </section>
-
-            <section class="card">
-                <div class="card-body">
                     <h2 class="section-title"><?= te('dashboard.downloads') ?></h2>
+                    <?php if ($payment && $payment['status'] === 'rejected' && $app['payment_status'] === 'unpaid'): ?>
+                        <div class="alert-error mb-3">
+                            <p><?= te('payment.rejected_notice') ?></p>
+                            <?php if ((string)$payment['note'] !== ''): ?><p class="mt-1 font-medium"><?= e($payment['note']) ?></p><?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                     <a href="<?= e(url('student/print-form.php')) ?>" class="btn-secondary w-full"><?= te('print.form') ?></a>
                     <?php if ($receipt): ?>
                         <a href="<?= e(url('student/print-receipt.php')) ?>" class="btn-secondary mt-2 w-full"><?= te('print.receipt') ?></a>

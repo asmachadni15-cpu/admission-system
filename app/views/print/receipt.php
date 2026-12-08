@@ -21,10 +21,12 @@ $student = [
 ];
 $payment = [
     'field.method'         => t('method.' . $receipt['method'], [], $receipt['method']),
-    'field.transaction_id' => $receipt['transaction_id'],
+    'field.transaction_id' => (string)$receipt['transaction_id'],
     'field.paid_on'        => $date($receipt['paid_on']),
     'doc.collected_by'     => (string)$receipt['collected_by'] !== '' ? $receipt['collected_by'] : '—',
 ];
+
+$payment = array_filter($payment, static fn(?string $v): bool => (string)$v !== '');
 
 render('layout/print_header', ['title' => $receipt['receipt_no'], 'heading' => t('print.receipt'), 'toolbar' => $toolbar]);
 ?>

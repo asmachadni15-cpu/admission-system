@@ -9,6 +9,9 @@ $session = active_session();
 
 // Admission closed: show a message instead of the form.
 if (!admission_open()) {
+    if (is_ajax()) {
+        json_response(['message' => t('admission.closed_text')], 403);
+    }
     render('layout/site_header', ['title' => t('admission.closed_title')]);
     ?>
     <div class="card mx-auto max-w-lg text-center">
@@ -39,6 +42,7 @@ if (is_post()) {
     }
 
     $stored = [];
+    $failure = '';
     if (!$errors) {
         [$uploadErrors, $stored] = store_admission_uploads($_FILES);
         $errors += $uploadErrors;
@@ -54,19 +58,24 @@ if (is_post()) {
                 'ssc_year'       => $clean['ssc_year'],
                 'ssc_roll'       => $clean['ssc_roll'],
             ];
+            if (is_ajax()) {
+                json_response(['redirect' => url('admission/success.php')]);
+            }
             redirect('admission/success.php');
         } catch (DuplicateApplicationException $e) {
             $errors['ssc_roll'] = t('admission.duplicate');
         } catch (Throwable $e) {
             log_error('create_application failed: ' . $e->getMessage());
-            flash('error', t('admission.failed'));
+            $failure = t('admission.failed');
         }
         // Failed after the files were stored: don't leave orphans behind.
         delete_uploads($stored);
     }
-    if ($errors) {
-        flash('error', t('admission.fix_errors'));
+    $message = $errors ? t('admission.fix_errors') : $failure;
+    if (is_ajax()) {
+        json_response(['message' => $message, 'errors' => (object)$errors], $errors ? 422 : 500);
     }
+    flash('error', $message);
 }
 
 /** One file input (field name = upload key, see ADMISSION_UPLOADS) with a client-side check message area. */
@@ -105,7 +114,12 @@ render('layout/site_header', ['title' => t('admission.title')]);
         </p>
     </div>
 
-    <form method="post" action="<?= e(url('admission/')) ?>" enctype="multipart/form-data" novalidate data-once class="space-y-6">
+    <div id="form-alert" class="alert-error mb-4 hidden" role="alert"></div>
+
+    <form id="admission-form" method="post" action="<?= e(url('admission/')) ?>" enctype="multipart/form-data" novalidate class="space-y-6"
+          data-msg-failed="<?= te('admission.failed') ?>"
+          data-msg-network="<?= te('admission.network_error') ?>"
+          data-msg-expired="<?= te('error.419') ?>">
         <?= csrf_field() ?>
 
         <section class="card"><div class="card-body">
@@ -182,7 +196,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
                 file_field('transcript', t('field.doc_transcript'), t('admission.doc_hint_pdf', ['size' => bn_digits($docKb)]), 'image/jpeg,image/png,application/pdf', $docKb, true, 'sm:col-span-2');
                 ?>
             </div>
-            <p class="hint mt-4"><?= te('admission.retry_files') ?></p>
+            <noscript><p class="hint mt-4"><?= te('admission.retry_files') ?></p></noscript>
         </div></section>
 
         <section class="card"><div class="card-body">
@@ -191,7 +205,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
                 <span><?= te('admission.declaration') ?></span>
             </label>
             <?php if (form_error('declaration') !== ''): ?>
-                <p class="field-error"><?= e(form_error('declaration')) ?></p>
+                <p id="declaration-error" class="field-error"><?= e(form_error('declaration')) ?></p>
             <?php endif; ?>
         </div></section>
 

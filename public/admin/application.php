@@ -228,11 +228,14 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                         <?php
                         $rows = [
                             'field.method'         => t('method.' . $p['method'], [], $p['method']),
-                            'field.transaction_id' => $p['transaction_id'],
-                            'field.sender_number'  => (string)$p['sender_number'] !== '' ? $p['sender_number'] : '—',
-                            'field.paid_on'        => format_date($p['paid_on']),
                             'field.status'         => t('payment_record.' . $p['status']),
                         ];
+                        // Only older records have these; a bank receipt upload does not collect them.
+                        foreach (['transaction_id' => $p['transaction_id'], 'sender_number' => $p['sender_number'], 'paid_on' => format_date($p['paid_on'])] as $field => $value) {
+                            if ((string)$value !== '') {
+                                $rows['field.' . $field] = $value;
+                            }
+                        }
                         if ($p['receipt_no'] !== null) {
                             $rows['action.receipt_no'] = $p['receipt_no'];
                         }
@@ -244,13 +247,17 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                         }
                         $definitions($rows);
                         ?>
-                        <?php if ($p['status'] === 'submitted'): ?>
+                        <?php if ((string)$p['proof_path'] !== ''): ?>
+                            <a class="mt-3 inline-block text-brand-700 hover:underline" href="<?= e($fileUrl('payment')) ?>" target="_blank" rel="noopener"><?= te('action.view_receipt') ?></a>
+                        <?php endif; ?>
+                        <?php if ($p['status'] === 'submitted' || ($p['status'] === 'rejected' && $app['payment_status'] === 'unpaid')): ?>
                             <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.verify_confirm') ?>" class="mt-3">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="verify">
                                 <input type="hidden" name="payment_id" value="<?= e($p['id']) ?>">
                                 <button type="submit" class="btn-primary w-full"><?= te('action.verify') ?></button>
                             </form>
+                            <?php if ($p['status'] === 'submitted'): ?>
                             <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.reject_confirm') ?>" class="mt-3 space-y-2 border-t border-slate-200 pt-3">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="reject">
@@ -261,6 +268,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                                 ?>
                                 <button type="submit" class="btn-danger w-full"><?= te('action.reject') ?></button>
                             </form>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>

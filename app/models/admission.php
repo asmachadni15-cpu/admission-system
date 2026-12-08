@@ -164,8 +164,8 @@ function create_application(array $d, array $files, array $session): array
                 date_of_birth, gender, mobile_no, email, present_address, permanent_address,
                 photo_path, doc_confirmation_path, doc_transcript_path, doc_payment_path,
                 ssc_year, ssc_roll, ssc_board_id, ssc_reg_no, ssc_gpa, ssc_group,
-                department_id, shift_id, security_key_hash)
-             VALUES (?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?, ?,?,?)',
+                department_id, shift_id, security_key_hash, payment_status)
+             VALUES (?,?,?,?,?,?,?, ?,?,?,?,?,?, ?,?,?,?, ?,?,?,?,?,?, ?,?,?,?)',
             [
                 $session['id'], $d['name_bn'], $d['name_en'], $d['father_name_bn'], $d['father_name_en'],
                 $d['mother_name_bn'], $d['mother_name_en'],
@@ -176,11 +176,17 @@ function create_application(array $d, array $files, array $session): array
                 $d['ssc_gpa'] !== '' ? $d['ssc_gpa'] : null, $d['ssc_group'],
                 (int)$d['department_id'], (int)$d['shift_id'],
                 password_hash($key, PASSWORD_DEFAULT),
+                'submitted',
             ]
         );
         $id = (int)$pdo->lastInsertId();
         $no = sprintf('FPI-%d-%06d', (int)$session['session_year'], $id);
         db_query('UPDATE applications SET application_no = ? WHERE id = ?', [$no, $id]);
+        // The uploaded bank receipt is the payment submission; the amount is the session fee.
+        db_query(
+            "INSERT INTO payments (application_id, method, amount, proof_path) VALUES (?, 'bank', ?, ?)",
+            [$id, $session['fee_amount'], $files['payment']]
+        );
         db_query(
             'INSERT INTO application_status_history (application_id, from_status, to_status) VALUES (?, NULL, ?)',
             [$id, 'pending']

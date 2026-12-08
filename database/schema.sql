@@ -130,11 +130,11 @@ CREATE TABLE IF NOT EXISTS payments (
     id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     application_id BIGINT UNSIGNED NOT NULL,
     method         VARCHAR(30) NOT NULL,
-    transaction_id VARCHAR(60) NOT NULL,
+    transaction_id VARCHAR(60) NULL,
     sender_number  VARCHAR(20) NULL,
     amount         DECIMAL(10,2) NOT NULL,
-    paid_on        DATE NOT NULL,
-    proof_path     VARCHAR(255) NULL,   -- payment proof screenshot (copied from the application)
+    paid_on        DATE NULL,
+    proof_path     VARCHAR(255) NULL,   -- bank payment receipt (copied from the application)
     status         ENUM('submitted','verified','rejected') NOT NULL DEFAULT 'submitted',
     note           VARCHAR(255) NULL,
     verified_by    BIGINT UNSIGNED NULL,

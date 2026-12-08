@@ -58,13 +58,84 @@
     });
   });
 
-  // Prevent double submit
-  document.querySelectorAll('form[data-once]').forEach(function (form) {
-    form.addEventListener('submit', function () {
-      var btn = form.querySelector('button[type="submit"]');
-      if (btn) {
-        setTimeout(function () { btn.disabled = true; }, 0);
+  // Submit with fetch: the page does not reload on errors, so chosen files stay selected.
+  var form = document.getElementById('admission-form');
+  var alertBox = document.getElementById('form-alert');
+  if (!form || !alertBox || !window.fetch || !window.FormData) { return; }
+  var button = form.querySelector('button[type="submit"]');
+
+  var clearErrors = function () {
+    alertBox.classList.add('hidden');
+    form.querySelectorAll('.field-error').forEach(function (el) {
+      if (/-client-error$/.test(el.id)) { el.classList.add('hidden'); } else { el.remove(); }
+    });
+    form.querySelectorAll('[aria-invalid="true"]').forEach(function (el) {
+      el.classList.remove('input-error');
+      el.removeAttribute('aria-invalid');
+      var hint = document.getElementById(el.id + '-hint');
+      if (hint) { el.setAttribute('aria-describedby', hint.id); } else { el.removeAttribute('aria-describedby'); }
+    });
+  };
+
+  var showFieldError = function (name, message) {
+    var field = form.elements[name];
+    if (!field) { return; }
+    var p = document.createElement('p');
+    p.id = name + '-error';
+    p.className = 'field-error';
+    p.textContent = message;
+    if (field.type === 'checkbox') {
+      field.closest('label').insertAdjacentElement('afterend', p);
+    } else {
+      field.classList.add('input-error');
+      field.parentElement.appendChild(p);
+    }
+    var hint = document.getElementById(name + '-hint');
+    field.setAttribute('aria-invalid', 'true');
+    field.setAttribute('aria-describedby', (hint ? hint.id + ' ' : '') + p.id);
+  };
+
+  var showFailure = function (message, errors) {
+    Object.keys(errors || {}).forEach(function (name) { showFieldError(name, errors[name]); });
+    alertBox.textContent = message;
+    alertBox.classList.remove('hidden');
+    button.disabled = false;
+    var first = form.querySelector('[aria-invalid="true"]');
+    if (first) {
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: 'center' });
+    } else {
+      alertBox.scrollIntoView({ block: 'center' });
+    }
+  };
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (button.disabled) { return; }
+    button.disabled = true;
+    clearErrors();
+
+    fetch(form.getAttribute('action'), {
+      method: 'POST',
+      body: new FormData(form),
+      headers: { 'X-Requested-With': 'fetch' },
+      credentials: 'same-origin'
+    }).then(function (res) {
+      if (res.status === 419) {
+        showFailure(form.getAttribute('data-msg-expired'));
+        return;
       }
+      return res.json().then(function (data) {
+        if (data.redirect) {
+          window.location.assign(data.redirect);
+        } else {
+          showFailure(data.message || form.getAttribute('data-msg-failed'), data.errors);
+        }
+      }, function () {
+        showFailure(form.getAttribute('data-msg-failed'));   // not JSON (server error page)
+      });
+    }, function () {
+      showFailure(form.getAttribute('data-msg-network'));
     });
   });
 })();

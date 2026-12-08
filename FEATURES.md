@@ -45,7 +45,7 @@ Single multi-section form, Bangla labels, client + server validation.
 - ☐ Login (year + roll + key), logout, rate-limited, change security key.
 - ☐ Dashboard: summary card (name, application ID, department, shift, photo), **admission status badge**.
 - ☐ **Admission status**: `Pending → Under Review → Approved / Rejected` (+ `Waitlisted` ), with admin remark and status history timeline.
-- ☐ Payment info: fee amount, payment status (Unpaid / Submitted / Verified), and form to submit payment method + transaction ID + date .
+- ☐ Payment: only by bank receipt, uploaded on the admission form. No payment form in the dashboard; the money receipt unlocks once the office verifies it.
 - ☐ **Download / print Admission Form** (A4, Bangla, institute header, photo, all submitted data, signature areas).
 - ☐ **Download / print Money Receipt** (available only after payment verified; receipt no., amount, date, collected-by).
 - ☐ Edit application while status is Pending (limited fields) .
@@ -114,7 +114,7 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Student login page (year + roll + key), logout, lockout message
 - [x] Dashboard: summary card, photo, admission status badge, own uploaded documents
 - [x] Status timeline (history + admin remarks)
-- [x] Payment: fee info, submit transaction ID / method / date, payment status; admission payment-proof screenshot shown and linked to the payment record (`payments.proof_path`, migration 002)
+- [x] Payment: the bank receipt uploaded on the admission form creates the payment record (`payments.proof_path`, migrations 002 and 003); rejection notice on the dashboard
 - [x] Edit application while status is Pending: mobile, email, addresses; department + shift only while admission is open
 - [x] Links to print pages with availability rules (form: any logged-in student; receipt: verified payment only). The pages are placeholders until Phase 5.
 - [ ] Deferred: student "change security key" (listed in section 4, to be decided)
@@ -153,7 +153,7 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 
 ## 10. Confirmed decisions
 1. **Security key is auto-generated** after registration completes (random, e.g. 8 chars, no ambiguous characters). Shown **once** on the success page with a copy button and a warning that the student is responsible for saving it. Stored hashed only; it cannot be recovered. Login = SSC passing year + SSC roll + security key. (Admin can regenerate a new key for a student on request; old key is invalidated.)
-2. **Payment:** manual. Student enters transaction ID, admin verifies.
+2. **Payment:** bank deposit only. Applicant uploads the bank receipt with the admission form, admin verifies. No online or mobile-banking payment.
 3. **Documents:** no PDF library. Separate print URLs (e.g. `/student/print-form.php`, `/student/print-receipt.php`, plus admin equivalents) styled with print CSS (A4) and a JS "Print / Save as PDF" button.
 4. **Tailwind:** standalone CLI build.
 5. **Departments:** Civil, Electrical, Power, Architecture, Mechanical, Computer Science & Technology (Bangla names seeded too).
