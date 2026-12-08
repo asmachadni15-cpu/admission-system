@@ -78,7 +78,7 @@ Single multi-section form, Bangla labels, client + server validation.
 ## 9. Delivery phases — progress checklist
 Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 
-**Overall: Phases 1–4 of 7 complete**
+**Overall: Phases 1–5 of 7 complete**
 
 ### Phase 1 — Foundation ✅ (commit `980dfa4`)
 - [x] Folder structure, `.gitignore`, README, CLAUDE.md
@@ -129,11 +129,12 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Regenerate student security key (shown once to admin; ends the student's open sessions)
 - [ ] Not in any phase yet (listed in section 5): edit applicant data, soft delete, record a payment on a student's behalf, undo a verification
 
-### Phase 5 — Printable documents
-- [ ] Admission form print page (A4, Bangla, photo, signature areas) — student URL
-- [ ] Money receipt print page (receipt no., amount, date) — student URL, only after payment verified
-- [ ] Same documents for admin (any application)
-- [ ] Print CSS polish + "Print / Save as PDF" button
+### Phase 5 — Printable documents ✅
+- [x] Admission form print page (A4, Bangla, photo, signature areas) — `/student/print-form.php`
+- [x] Money receipt print page (receipt no., amount, date, payment details, collected-by) — `/student/print-receipt.php`, only after payment verified
+- [x] Same documents for admin (any application) — `/admin/print-form.php?id=`, `/admin/print-receipt.php?id=`; one shared Bangla view
+- [x] Print CSS (one A4 page each, also with maximum-length data) + "Print / Save as PDF" button
+- [ ] Not done (optional): QR / verification code, amount in words
 
 ### Phase 6 — Admin management
 - [ ] Departments CRUD (names bn/en, seats, active, order)

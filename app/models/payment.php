@@ -23,7 +23,10 @@ function payment_latest(int $applicationId): ?array
 function receipt_for_application(int $applicationId): ?array
 {
     return db_row(
-        "SELECT r.* FROM receipts r JOIN payments p ON p.id = r.payment_id
+        "SELECT r.*, p.method, p.transaction_id, p.paid_on, a.full_name AS collected_by
+           FROM receipts r
+           JOIN payments p ON p.id = r.payment_id
+           LEFT JOIN admins a ON a.id = r.issued_by
           WHERE r.application_id = ? AND p.status = 'verified' ORDER BY r.id DESC LIMIT 1",
         [$applicationId]
     );

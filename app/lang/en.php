@@ -176,6 +176,10 @@ return [
     'action.copy'           => 'Copy',
     'action.copied'         => 'Copied',
 
+    'print.form'           => 'Admission form',
+    'print.receipt'        => 'Money receipt',
+    'print.receipt_locked' => 'A money receipt is available only after the payment is verified.',
+
     'password.rules'    => 'At least 10 characters.',
     'password.wrong'    => 'The current password is incorrect.',
     'password.length'   => 'Use 10 to 72 characters.',

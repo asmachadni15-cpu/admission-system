@@ -193,7 +193,23 @@ return [
     'print.form'           => 'ভর্তি ফরম',
     'print.receipt'        => 'মানি রিসিপ্ট',
     'print.receipt_locked' => 'পেমেন্ট যাচাই হওয়ার পর মানি রিসিপ্ট পাওয়া যাবে।',
-    'print.pending'        => 'প্রিন্টযোগ্য ডকুমেন্টটি শীঘ্রই চালু হবে।',
+
+    // Inside the printed documents
+    'doc.form_title'     => 'ভর্তি আবেদন ফরম',
+    'doc.phone'          => 'ফোন',
+    'doc.email'          => 'ইমেইল',
+    'doc.applied_on'     => 'আবেদনের তারিখ',
+    'doc.receipt_no'     => 'রিসিপ্ট নম্বর',
+    'doc.issued_on'      => 'ইস্যুর তারিখ',
+    'doc.description'    => 'বিবরণ',
+    'doc.total'          => 'সর্বমোট',
+    'doc.payment_info'   => 'পেমেন্টের তথ্য',
+    'doc.collected_by'   => 'গ্রহণকারী',
+    'doc.sign_student'   => 'শিক্ষার্থীর স্বাক্ষর',
+    'doc.sign_guardian'  => 'অভিভাবকের স্বাক্ষর',
+    'doc.sign_office'    => 'অধ্যক্ষ / ভর্তি কর্মকর্তার স্বাক্ষর',
+    'doc.sign_collector' => 'গ্রহণকারীর স্বাক্ষর ও সিল',
+    'doc.generated'      => 'অনলাইন ভর্তি পোর্টাল থেকে তৈরি। প্রিন্টের তারিখ: :date',
 
     // Validation (:label = field label)
     'validation.required'  => ':label আবশ্যক।',

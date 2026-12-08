@@ -131,6 +131,12 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
         <a href="<?= e(url('admin/applications.php')) ?>" class="btn-secondary"><?= te('common.back') ?></a>
         <?= status_badge($app['status']) ?>
         <?= payment_badge($app['payment_status']) ?>
+        <span class="ml-auto flex flex-wrap gap-2">
+            <a href="<?= e(url('admin/print-form.php?id=' . $id)) ?>" class="btn-secondary"><?= te('print.form') ?></a>
+            <?php if ($app['payment_status'] === 'verified'): ?>
+                <a href="<?= e(url('admin/print-receipt.php?id=' . $id)) ?>" class="btn-secondary"><?= te('print.receipt') ?></a>
+            <?php endif; ?>
+        </span>
     </div>
 
     <div class="grid items-start gap-4 xl:grid-cols-3">
