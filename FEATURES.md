@@ -78,7 +78,7 @@ Single multi-section form, Bangla labels, client + server validation.
 ## 9. Delivery phases — progress checklist
 Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 
-**Overall: Phases 1–3 of 7 complete**
+**Overall: Phases 1–4 of 7 complete**
 
 ### Phase 1 — Foundation ✅ (commit `980dfa4`)
 - [x] Folder structure, `.gitignore`, README, CLAUDE.md
@@ -119,14 +119,15 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Links to print pages with availability rules (form: any logged-in student; receipt: verified payment only). The pages are placeholders until Phase 5.
 - [ ] Deferred: student "change security key" (listed in section 4, to be decided)
 
-### Phase 4 — Admin panel core (English)
-- [ ] Admin login/logout, session timeout, change own password
-- [ ] Dashboard: totals, counts by status/department/shift, recent applications
-- [ ] Applications list: search, filters, pagination
-- [ ] Application detail: all data + photo + the 3 uploaded documents (open in new tab) + history
-- [ ] Change status with remark (writes history + activity log)
-- [ ] Verify / reject payment (creates receipt on verify)
-- [ ] Regenerate student security key (shown once to admin)
+### Phase 4 — Admin panel core (English) ✅
+- [x] Admin login/logout, session timeout, change own password
+- [x] Dashboard: totals, counts by status/department/shift, recent applications
+- [x] Applications list: search, filters (incl. date range), pagination
+- [x] Application detail: all data + photo + the 3 uploaded documents (open in new tab) + history
+- [x] Change status with remark (writes history + activity log)
+- [x] Verify / reject payment (creates receipt on verify; rejection needs a reason)
+- [x] Regenerate student security key (shown once to admin; ends the student's open sessions)
+- [ ] Not in any phase yet (listed in section 5): edit applicant data, soft delete, record a payment on a student's behalf, undo a verification
 
 ### Phase 5 — Printable documents
 - [ ] Admission form print page (A4, Bangla, photo, signature areas) — student URL

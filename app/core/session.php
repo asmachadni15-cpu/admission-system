@@ -17,6 +17,10 @@ function session_boot(string $panel): void
     session_name($panel === 'admin' ? 'FPI_ADM' : 'FPI_STU');
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
+    ini_set('session.gc_maxlifetime', (string)max(
+        (int)config('security.admin_idle_seconds', 1800),
+        (int)config('security.student_idle_seconds', 3600)
+    ));
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',

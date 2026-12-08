@@ -49,6 +49,12 @@ function dummy_verify(string $secret): void
     password_verify($secret, $hash);
 }
 
+/** Stored in the session at login; when the hash changes (new key / password) the session stops being valid. */
+function auth_fingerprint(string $hash): string
+{
+    return hash('sha256', $hash);
+}
+
 /* ======================================================================
  * Student (identified by SSC passing year + SSC roll + security key)
  * ==================================================================== */
@@ -79,6 +85,7 @@ function student_login(string $year, string $roll, string $key): true|string
     foreach ($rows as $row) {
         if (password_verify($key, $row['security_key_hash'])) {
             $matched = (int)$row['id'];
+            $fingerprint = auth_fingerprint($row['security_key_hash']);
             break;
         }
     }
@@ -93,6 +100,7 @@ function student_login(string $year, string $roll, string $key): true|string
     login_succeeded('student', $ident);
     session_rotate();
     $_SESSION['student_id'] = $matched;
+    $_SESSION['student_auth'] = $fingerprint;
     unset($_SESSION['_csrf']);
     return true;
 }
@@ -107,6 +115,9 @@ function current_student(): ?array
     }
     if (!array_key_exists($id, $cache)) {
         $row = db_row('SELECT * FROM applications WHERE id = ? AND deleted_at IS NULL', [(int)$id]);
+        if ($row && !hash_equals(auth_fingerprint($row['security_key_hash']), (string)($_SESSION['student_auth'] ?? ''))) {
+            $row = null;
+        }
         if ($row) {
             unset($row['security_key_hash']);
         }
@@ -160,12 +171,15 @@ function admin_login(string $username, string $password): true|string
     }
 
     login_succeeded('admin', $username);
-    if (password_needs_rehash($admin['password_hash'], PASSWORD_DEFAULT)) {
-        db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $admin['id']]);
+    $hash = $admin['password_hash'];
+    if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        db_query('UPDATE admins SET password_hash = ? WHERE id = ?', [$hash, $admin['id']]);
     }
     db_query('UPDATE admins SET last_login_at = NOW() WHERE id = ?', [$admin['id']]);
     session_rotate();
     $_SESSION['admin_id'] = (int)$admin['id'];
+    $_SESSION['admin_auth'] = auth_fingerprint($hash);
     unset($_SESSION['_csrf']);
     return true;
 }
@@ -179,9 +193,15 @@ function current_admin(): ?array
     }
     if (!array_key_exists($id, $cache)) {
         $row = db_row(
-            'SELECT id, username, full_name, email, role FROM admins WHERE id = ? AND is_active = 1',
+            'SELECT id, username, full_name, email, role, password_hash FROM admins WHERE id = ? AND is_active = 1',
             [(int)$id]
         );
+        if ($row && !hash_equals(auth_fingerprint($row['password_hash']), (string)($_SESSION['admin_auth'] ?? ''))) {
+            $row = null;
+        }
+        if ($row) {
+            unset($row['password_hash']);
+        }
         $cache[$id] = $row;
     }
     if ($cache[$id] === null) {
@@ -195,6 +215,7 @@ function require_admin(?string $role = null): array
 {
     $a = current_admin();
     if ($a === null) {
+        flash('info', t('auth.login_required'));
         redirect('admin/login.php');
     }
     if ($role !== null && $a['role'] !== $role) {

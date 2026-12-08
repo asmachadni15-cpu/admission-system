@@ -9,7 +9,9 @@ $active = $active ?? '';
 
 // Add menu entries here as admin pages are built.
 $menu = [
-    'dashboard' => ['label' => t('nav.dashboard'), 'href' => 'admin/'],
+    'dashboard'    => ['label' => t('nav.dashboard'), 'href' => 'admin/'],
+    'applications' => ['label' => t('nav.applications'), 'href' => 'admin/applications.php'],
+    'password'     => ['label' => t('nav.password'), 'href' => 'admin/password.php'],
 ];
 ?><!DOCTYPE html>
 <html lang="en">

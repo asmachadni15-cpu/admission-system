@@ -77,10 +77,10 @@ function form_input(string $name, string $label, array $o = []): void
 /** @param array<string|int,string> $options value => label */
 function form_select(string $name, string $label, array $options, array $o = []): void
 {
-    form_group($name, $label, $o, static function (string $attrs, string $cls) use ($name, $options): void {
+    form_group($name, $label, $o, static function (string $attrs, string $cls) use ($name, $options, $o): void {
         $cur = form_value($name);
         echo '<select class="', $cls, '"', $attrs, '>';
-        echo '<option value="">', te('common.select'), '</option>';
+        echo '<option value="">', e($o['placeholder'] ?? t('common.select')), '</option>';
         foreach ($options as $val => $text) {
             echo '<option value="', e($val), '"', ((string)$val === $cur ? ' selected' : ''), '>', e($text), '</option>';
         }

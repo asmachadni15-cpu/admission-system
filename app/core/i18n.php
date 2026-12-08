@@ -21,10 +21,12 @@ function lang_code(): string
 function t(string $key, array $replace = [], ?string $default = null): string
 {
     $text = $GLOBALS['__lang'][$key] ?? $default ?? $key;
+    $pairs = [];
     foreach ($replace as $name => $value) {
-        $text = str_replace(':' . $name, (string)$value, $text);
+        $pairs[':' . $name] = (string)$value;
     }
-    return $text;
+    // strtr matches the longest placeholder first, so ":page" never eats part of ":pages".
+    return $pairs ? strtr($text, $pairs) : $text;
 }
 
 /** Translated text, HTML-escaped. */

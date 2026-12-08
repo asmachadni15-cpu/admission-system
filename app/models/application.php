@@ -1,12 +1,16 @@
 <?php
 declare(strict_types=1);
 
-/** Queries on an existing application (dashboard, status history, student self-edit). */
+/** Queries on existing applications: detail, history, student self-edit, admin list and actions. */
 
 /** Fields a student may change while the application is still pending. */
 const STUDENT_EDIT_FIELDS = ['mobile_no', 'email', 'present_address', 'permanent_address'];
 /** Additionally editable while the admission window is open. */
 const STUDENT_EDIT_CHOICE_FIELDS = ['department_id', 'shift_id'];
+
+const APPLICATION_STATUSES = ['pending', 'under_review', 'approved', 'rejected', 'waitlisted'];
+const PAYMENT_STATUSES = ['unpaid', 'submitted', 'verified'];
+const APPLICATIONS_PER_PAGE = 20;
 
 /** One application with the names of its department, shift, board and session. */
 function application_detail(int $id): ?array
@@ -34,8 +38,9 @@ function application_detail(int $id): ?array
 function application_history(int $id): array
 {
     return db_all(
-        'SELECT to_status, remark, created_at FROM application_status_history
-          WHERE application_id = ? ORDER BY created_at DESC, id DESC',
+        'SELECT h.from_status, h.to_status, h.remark, h.created_at, a.full_name AS admin_name
+           FROM application_status_history h LEFT JOIN admins a ON a.id = h.admin_id
+          WHERE h.application_id = ? ORDER BY h.created_at DESC, h.id DESC',
         [$id]
     );
 }
@@ -126,4 +131,149 @@ function update_application_by_student(int $id, array $d): bool
         throw $e;
     }
     return true;
+}
+
+/* ======================================================================
+ * Admin: list, statistics, actions
+ * ==================================================================== */
+
+/** Sanitised list filters from a query string. Invalid values are dropped (empty string). */
+function application_filters(array $query): array
+{
+    $get = static fn(string $k): string => is_string($query[$k] ?? null) ? trim($query[$k]) : '';
+    $date = static function (string $v): string {
+        $d = DateTime::createFromFormat('Y-m-d', $v);
+        return $d !== false && $d->format('Y-m-d') === $v ? $v : '';
+    };
+    $id = static fn(string $v): string => ctype_digit($v) ? $v : '';
+
+    return [
+        'q'              => mb_substr(en_digits($get('q')), 0, 100),
+        'ssc_year'       => $id(en_digits($get('ssc_year'))),
+        'department_id'  => $id($get('department_id')),
+        'shift_id'       => $id($get('shift_id')),
+        'status'         => in_array($get('status'), APPLICATION_STATUSES, true) ? $get('status') : '',
+        'payment_status' => in_array($get('payment_status'), PAYMENT_STATUSES, true) ? $get('payment_status') : '',
+        'from'           => $date($get('from')),
+        'to'             => $date($get('to')),
+    ];
+}
+
+/** @return array{0: string, 1: array} [WHERE clause, parameters] — values are always bound. */
+function application_where(array $f): array
+{
+    $where = ['a.deleted_at IS NULL'];
+    $params = [];
+    if ($f['q'] !== '') {
+        $like = '%' . addcslashes($f['q'], '%_\\') . '%';
+        $where[] = '(a.name_en LIKE ? OR a.name_bn LIKE ? OR a.application_no LIKE ? OR a.ssc_roll LIKE ? OR a.mobile_no LIKE ?)';
+        array_push($params, $like, $like, $like, $like, $like);
+    }
+    foreach (['ssc_year', 'department_id', 'shift_id', 'status', 'payment_status'] as $col) {   // fixed column names
+        if ($f[$col] !== '') {
+            $where[] = "a.$col = ?";
+            $params[] = $f[$col];
+        }
+    }
+    if ($f['from'] !== '') {
+        $where[] = 'a.created_at >= ?';
+        $params[] = $f['from'] . ' 00:00:00';
+    }
+    if ($f['to'] !== '') {
+        $where[] = 'a.created_at <= ?';
+        $params[] = $f['to'] . ' 23:59:59';
+    }
+    return [implode(' AND ', $where), $params];
+}
+
+/** @return array{rows: array, total: int, page: int, pages: int} newest first */
+function application_search(array $filters, int $page = 1, int $perPage = APPLICATIONS_PER_PAGE): array
+{
+    [$where, $params] = application_where($filters);
+    $total = (int)db_value("SELECT COUNT(*) FROM applications a WHERE $where", $params);
+    $pages = max(1, (int)ceil($total / $perPage));
+    $page  = min(max(1, $page), $pages);
+    // LIMIT/OFFSET are server-computed integers (they cannot be bound with native prepares).
+    $rows = db_all(
+        "SELECT a.id, a.application_no, a.name_en, a.name_bn, a.ssc_year, a.ssc_roll, a.mobile_no,
+                a.status, a.payment_status, a.created_at, d.name_en AS department_en, s.name_en AS shift_en
+           FROM applications a
+           JOIN departments d ON d.id = a.department_id
+           JOIN shifts s ON s.id = a.shift_id
+          WHERE $where
+          ORDER BY a.id DESC
+          LIMIT " . $perPage . ' OFFSET ' . (($page - 1) * $perPage),
+        $params
+    );
+    return ['rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages];
+}
+
+/** Totals for the dashboard. */
+function application_stats(): array
+{
+    $status  = array_fill_keys(APPLICATION_STATUSES, 0);
+    $payment = array_fill_keys(PAYMENT_STATUSES, 0);
+    foreach (db_all('SELECT status, payment_status, COUNT(*) AS n FROM applications WHERE deleted_at IS NULL GROUP BY status, payment_status') as $r) {
+        $status[$r['status']] += (int)$r['n'];
+        $payment[$r['payment_status']] += (int)$r['n'];
+    }
+    $matrix = [];   // [department_id][shift_id] => count
+    foreach (db_all('SELECT department_id, shift_id, COUNT(*) AS n FROM applications WHERE deleted_at IS NULL GROUP BY department_id, shift_id') as $r) {
+        $matrix[(int)$r['department_id']][(int)$r['shift_id']] = (int)$r['n'];
+    }
+    return ['total' => array_sum($status), 'status' => $status, 'payment' => $payment, 'matrix' => $matrix];
+}
+
+/**
+ * Change status and/or add a remark. The remark is visible to the student.
+ * @param string $expected status the admin was looking at; protects against overwriting someone else's change
+ * @return string 'ok' | 'stale' | 'nothing'
+ */
+function change_application_status(int $id, string $expected, string $status, string $remark, int $adminId): string
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $current = db_row('SELECT status FROM applications WHERE id = ? AND deleted_at IS NULL FOR UPDATE', [$id]);
+        $result = 'ok';
+        if (!$current || $current['status'] !== $expected) {
+            $result = 'stale';
+        } elseif ($status === $expected && $remark === '') {
+            $result = 'nothing';
+        }
+        if ($result !== 'ok') {
+            $pdo->rollBack();
+            return $result;
+        }
+        $remarkValue = $remark !== '' ? $remark : null;
+        db_query('UPDATE applications SET status = ?, admin_remark = ? WHERE id = ?', [$status, $remarkValue, $id]);
+        db_query(
+            'INSERT INTO application_status_history (application_id, from_status, to_status, remark, admin_id) VALUES (?, ?, ?, ?, ?)',
+            [$id, $expected, $status, $remarkValue, $adminId]
+        );
+        log_activity('application.status', 'application', $id, $expected . ' -> ' . $status);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+    return 'ok';
+}
+
+/** Issue a new security key (the old one stops working). Returns the plain key to show once, or null. */
+function regenerate_security_key(int $id): ?string
+{
+    $app = db_row('SELECT ssc_year, ssc_roll FROM applications WHERE id = ? AND deleted_at IS NULL', [$id]);
+    if (!$app) {
+        return null;
+    }
+    $key = generate_security_key();
+    db_query(
+        'UPDATE applications SET security_key_hash = ?, key_issued_at = NOW() WHERE id = ?',
+        [password_hash($key, PASSWORD_DEFAULT), $id]
+    );
+    // A student locked out by wrong attempts with the old key can sign in right away.
+    login_succeeded('student', $app['ssc_year'] . ':' . $app['ssc_roll']);
+    log_activity('application.key_regenerated', 'application', $id);
+    return $key;
 }
