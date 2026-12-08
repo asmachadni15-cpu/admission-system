@@ -122,19 +122,19 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
             <p class="font-medium"><?= te('action.key_new') ?></p>
             <p class="mt-2 flex flex-wrap items-center gap-3">
                 <span id="new-key" class="select-all font-mono text-2xl font-bold tracking-widest text-ink-900"><?= e(format_security_key($newKey)) ?></span>
-                <button type="button" class="btn-secondary" data-copy="#new-key" data-copied="<?= te('action.copied') ?>"><?= te('action.copy') ?></button>
+                <button type="button" class="btn-secondary" data-copy="#new-key" data-copied="<?= te('action.copied') ?>"><?= icon('ui-copy') ?><?= te('action.copy') ?></button>
             </p>
         </div>
     <?php endif; ?>
 
     <div class="flex flex-wrap items-center gap-2">
-        <a href="<?= e(url('admin/applications.php')) ?>" class="btn-secondary"><?= te('common.back') ?></a>
+        <a href="<?= e(url('admin/applications.php')) ?>" class="btn-secondary"><?= icon('arrow-left') ?><?= te('common.back') ?></a>
         <?= status_badge($app['status']) ?>
         <?= payment_badge($app['payment_status']) ?>
         <span class="ml-auto flex flex-wrap gap-2">
-            <a href="<?= e(url('admin/print-form.php?id=' . $id)) ?>" class="btn-secondary"><?= te('print.form') ?></a>
+            <a href="<?= e(url('admin/print-form.php?id=' . $id)) ?>" class="btn-secondary"><?= icon('file-document') ?><?= te('print.form') ?></a>
             <?php if ($app['payment_status'] === 'verified'): ?>
-                <a href="<?= e(url('admin/print-receipt.php?id=' . $id)) ?>" class="btn-secondary"><?= te('print.receipt') ?></a>
+                <a href="<?= e(url('admin/print-receipt.php?id=' . $id)) ?>" class="btn-secondary"><?= icon('money-bag') ?><?= te('print.receipt') ?></a>
             <?php endif; ?>
         </span>
     </div>
@@ -142,7 +142,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
     <div class="grid items-start gap-4 xl:grid-cols-3">
         <div class="space-y-4 xl:col-span-2">
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('detail.personal') ?></h2>
+                <h2 class="section-title"><?= icon('user-alt-3', 'mr-2') ?><?= te('detail.personal') ?></h2>
                 <div class="flex flex-col gap-5 sm:flex-row">
                     <a href="<?= e($fileUrl('photo')) ?>" target="_blank" rel="noopener" class="shrink-0">
                         <img src="<?= e($fileUrl('photo')) ?>" alt="<?= te('field.photo') ?>" class="h-36 w-32 rounded-md border border-slate-200 object-cover">
@@ -152,12 +152,12 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
             </div></section>
 
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('detail.academic') ?></h2>
+                <h2 class="section-title"><?= icon('graduate', 'mr-2') ?><?= te('detail.academic') ?></h2>
                 <?php $definitions($academic); ?>
             </div></section>
 
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('detail.documents') ?></h2>
+                <h2 class="section-title"><?= icon('files-stack', 'mr-2') ?><?= te('detail.documents') ?></h2>
                 <ul class="grid gap-4 sm:grid-cols-3">
                     <?php foreach ($documents as $type => $label): ?>
                         <?php $path = (string)$app[ADMISSION_FILE_COLUMNS[$type]]; ?>
@@ -169,7 +169,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                                 <?php if (!str_ends_with($path, '.pdf')): ?>
                                     <img src="<?= e($fileUrl($type)) ?>" alt="" class="mb-2 h-32 w-full rounded object-cover">
                                 <?php endif; ?>
-                                <a class="text-brand-700 hover:underline" href="<?= e($fileUrl($type)) ?>" target="_blank" rel="noopener"><?= te('detail.open') ?></a>
+                                <a class="text-brand-700 hover:underline" href="<?= e($fileUrl($type)) ?>" target="_blank" rel="noopener"><?= icon('external-link', 'mr-1') ?><?= te('detail.open') ?></a>
                             <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
@@ -177,7 +177,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
             </div></section>
 
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('detail.history') ?></h2>
+                <h2 class="section-title"><?= icon('history', 'mr-2') ?><?= te('detail.history') ?></h2>
                 <ol class="space-y-4 border-l-2 border-slate-200 pl-4">
                     <?php foreach ($history as $h): ?>
                         <li class="text-sm">
@@ -200,7 +200,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
 
         <div class="space-y-4">
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('action.status_title') ?></h2>
+                <h2 class="section-title"><?= icon('refresh', 'mr-2') ?><?= te('action.status_title') ?></h2>
                 <?php if ($app['payment_status'] !== 'verified'): ?>
                     <p class="alert-warning mb-3"><?= te('action.unpaid_warning') ?></p>
                 <?php endif; ?>
@@ -213,12 +213,12 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                     form_select('status', t('field.status'), $statuses);
                     form_textarea('remark', t('field.remark'), ['required' => false, 'rows' => 3, 'attrs' => ['maxlength' => 500]]);
                     ?>
-                    <button type="submit" class="btn-primary w-full"><?= te('action.status_save') ?></button>
+                    <button type="submit" class="btn-primary w-full"><?= icon('check-circled') ?><?= te('action.status_save') ?></button>
                 </form>
             </div></section>
 
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('action.payment_title') ?></h2>
+                <h2 class="section-title"><?= icon('bank-alt', 'mr-2') ?><?= te('action.payment_title') ?></h2>
                 <p class="mb-3 text-sm"><?= te('action.fee') ?>: <strong><?= e(money($app['fee_amount'])) ?></strong></p>
                 <?php if (!$payments): ?>
                     <p class="text-sm text-slate-500"><?= te('action.no_payment') ?></p>
@@ -248,14 +248,14 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                         $definitions($rows);
                         ?>
                         <?php if ((string)$p['proof_path'] !== ''): ?>
-                            <a class="mt-3 inline-block text-brand-700 hover:underline" href="<?= e($fileUrl('payment')) ?>" target="_blank" rel="noopener"><?= te('action.view_receipt') ?></a>
+                            <a class="mt-3 inline-block text-brand-700 hover:underline" href="<?= e($fileUrl('payment')) ?>" target="_blank" rel="noopener"><?= icon('eye', 'mr-1') ?><?= te('action.view_receipt') ?></a>
                         <?php endif; ?>
                         <?php if ($p['status'] === 'submitted' || ($p['status'] === 'rejected' && $app['payment_status'] === 'unpaid')): ?>
                             <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.verify_confirm') ?>" class="mt-3">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="verify">
                                 <input type="hidden" name="payment_id" value="<?= e($p['id']) ?>">
-                                <button type="submit" class="btn-primary w-full"><?= te('action.verify') ?></button>
+                                <button type="submit" class="btn-primary w-full"><?= icon('check-circled') ?><?= te('action.verify') ?></button>
                             </form>
                             <?php if ($p['status'] === 'submitted'): ?>
                             <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.reject_confirm') ?>" class="mt-3 space-y-2 border-t border-slate-200 pt-3">
@@ -266,7 +266,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                                 form_ctx(['note' => '']);
                                 form_input('note', t('field.note'), ['attrs' => ['maxlength' => 255, 'required' => 'required']]);
                                 ?>
-                                <button type="submit" class="btn-danger w-full"><?= te('action.reject') ?></button>
+                                <button type="submit" class="btn-danger w-full"><?= icon('close-circled') ?><?= te('action.reject') ?></button>
                             </form>
                             <?php endif; ?>
                         <?php endif; ?>
@@ -275,12 +275,12 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
             </div></section>
 
             <section class="card"><div class="card-body">
-                <h2 class="section-title"><?= te('action.key_title') ?></h2>
+                <h2 class="section-title"><?= icon('key', 'mr-2') ?><?= te('action.key_title') ?></h2>
                 <p class="mb-3 text-sm text-slate-600"><?= e(t('action.key_issued', ['date' => format_date($app['key_issued_at'], true)])) ?></p>
                 <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.key_confirm') ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="action" value="key">
-                    <button type="submit" class="btn-secondary w-full"><?= te('action.key_button') ?></button>
+                    <button type="submit" class="btn-secondary w-full"><?= icon('key') ?><?= te('action.key_button') ?></button>
                 </form>
             </div></section>
         </div>

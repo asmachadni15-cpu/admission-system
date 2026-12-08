@@ -45,8 +45,8 @@ render('layout/admin_header', ['title' => t('nav.applications'), 'active' => 'ap
                 form_input('to', t('list.to'), ['type' => 'date', 'required' => false]);
                 ?>
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="btn-primary"><?= te('list.filter') ?></button>
-                    <a href="<?= e(url('admin/applications.php')) ?>" class="btn-secondary"><?= te('common.reset') ?></a>
+                    <button type="submit" class="btn-primary"><?= icon('filter') ?><?= te('list.filter') ?></button>
+                    <a href="<?= e(url('admin/applications.php')) ?>" class="btn-secondary"><?= icon('refresh') ?><?= te('common.reset') ?></a>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@ render('layout/admin_header', ['title' => t('nav.applications'), 'active' => 'ap
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <p class="text-sm text-slate-600"><?= e(t('list.count', ['count' => $result['total']])) ?></p>
                 <?php if ($result['total'] > 0): ?>
-                    <a class="btn-secondary" href="<?= e(url('admin/export.php?' . http_build_query(array_filter($filters, static fn(string $v): bool => $v !== '')))) ?>"><?= te('list.export') ?></a>
+                    <a class="btn-secondary" href="<?= e(url('admin/export.php?' . http_build_query(array_filter($filters, static fn(string $v): bool => $v !== '')))) ?>"><?= icon('download') ?><?= te('list.export') ?></a>
                 <?php endif; ?>
             </div>
             <?php render('partials/application_table', ['rows' => $result['rows']]); ?>
@@ -65,11 +65,11 @@ render('layout/admin_header', ['title' => t('nav.applications'), 'active' => 'ap
             <?php if ($result['pages'] > 1): ?>
                 <nav class="mt-4 flex items-center justify-between gap-3 text-sm" aria-label="pagination">
                     <?php if ($result['page'] > 1): ?>
-                        <a class="btn-secondary" href="<?= e($pageUrl($result['page'] - 1)) ?>"><?= te('list.prev') ?></a>
+                        <a class="btn-secondary" href="<?= e($pageUrl($result['page'] - 1)) ?>"><?= icon('arrow-left') ?><?= te('list.prev') ?></a>
                     <?php else: ?><span></span><?php endif; ?>
                     <span class="text-slate-600"><?= e(t('list.page', ['page' => $result['page'], 'pages' => $result['pages']])) ?></span>
                     <?php if ($result['page'] < $result['pages']): ?>
-                        <a class="btn-secondary" href="<?= e($pageUrl($result['page'] + 1)) ?>"><?= te('list.next') ?></a>
+                        <a class="btn-secondary" href="<?= e($pageUrl($result['page'] + 1)) ?>"><?= te('list.next') ?><?= icon('arrow-right') ?></a>
                     <?php else: ?><span></span><?php endif; ?>
                 </nav>
             <?php endif; ?>

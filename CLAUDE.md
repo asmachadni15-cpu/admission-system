@@ -67,6 +67,7 @@ admission-system/
 **Frontend**
 - Tailwind compiled with the **Tailwind standalone CLI** into `public/assets/css/app.css` (committed build output; source `src/input.css`, config `tailwind.config.js`). No Node toolchain required.
 - Vanilla JS in `public/assets/js/`, ES modules, no inline `<script>` bodies (CSP). Progressive enhancement: forms must work without JS.
+- Icons: **IcoFont**, self-hosted (`assets/css/icofont.min.css`), via the `icon('name')` PHP helper. Icons are decorative: always pair them with text or an `aria-label`.
 - Accessible: labels on all inputs, visible focus, sufficient contrast, mobile-first responsive.
 
 **Database**

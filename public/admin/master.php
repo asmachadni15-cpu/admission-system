@@ -55,12 +55,12 @@ render('layout/admin_header', ['title' => t('nav.' . $type), 'active' => $type])
                     <td><span class="<?= $r['is_active'] ? 'badge-green' : 'badge-gray' ?>"><?= te($r['is_active'] ? 'common.active' : 'common.inactive') ?></span></td>
                     <td>
                         <div class="flex gap-2">
-                            <a class="btn-secondary" href="<?= e(url($page . '&edit=' . $r['id'])) ?>"><?= te('common.edit') ?></a>
+                            <a class="btn-secondary" href="<?= e(url($page . '&edit=' . $r['id'])) ?>"><?= icon('ui-edit') ?><?= te('common.edit') ?></a>
                             <form method="post" action="<?= e(url($page)) ?>" data-confirm="<?= te('settings.delete_confirm') ?>">
                                 <?= csrf_field() ?>
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="id" value="<?= e($r['id']) ?>">
-                                <button type="submit" class="btn-secondary text-accent-700"><?= te('common.delete') ?></button>
+                                <button type="submit" class="btn-secondary text-accent-700"><?= icon('ui-delete') ?><?= te('common.delete') ?></button>
                             </form>
                         </div>
                     </td>
@@ -71,7 +71,7 @@ render('layout/admin_header', ['title' => t('nav.' . $type), 'active' => $type])
     </div></section>
 
     <section class="card"><div class="card-body">
-        <h2 class="section-title"><?= te($editing ? 'settings.edit_title' : 'settings.add_title') ?></h2>
+        <h2 class="section-title"><?= icon($editing ? 'ui-edit' : 'plus', 'mr-2') ?><?= te($editing ? 'settings.edit_title' : 'settings.add_title') ?></h2>
         <form method="post" action="<?= e(url($page . ($editing ? '&edit=' . $editId : ''))) ?>" class="space-y-3">
             <?= csrf_field() ?>
             <input type="hidden" name="action" value="save">
@@ -88,8 +88,8 @@ render('layout/admin_header', ['title' => t('nav.' . $type), 'active' => $type])
                 <?= te('common.active') ?>
             </label>
             <div class="flex gap-2">
-                <button type="submit" class="btn-primary"><?= te($editing ? 'common.save' : 'common.add') ?></button>
-                <?php if ($editing): ?><a class="btn-secondary" href="<?= e(url($page)) ?>"><?= te('common.cancel') ?></a><?php endif; ?>
+                <button type="submit" class="btn-primary"><?= icon($editing ? 'save' : 'plus') ?><?= te($editing ? 'common.save' : 'common.add') ?></button>
+                <?php if ($editing): ?><a class="btn-secondary" href="<?= e(url($page)) ?>"><?= icon('close-line') ?><?= te('common.cancel') ?></a><?php endif; ?>
             </div>
         </form>
     </div></section>

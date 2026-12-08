@@ -65,8 +65,8 @@ render('layout/site_header', ['title' => t('edit.title')]);
                 <p class="hint"><?= te('edit.choice_locked') ?></p>
             <?php endif; ?>
             <div class="flex flex-col gap-3 sm:flex-row">
-                <button type="submit" class="btn-primary"><?= te('common.save') ?></button>
-                <a href="<?= e(url('student/')) ?>" class="btn-secondary"><?= te('common.cancel') ?></a>
+                <button type="submit" class="btn-primary"><?= icon('save') ?><?= te('common.save') ?></button>
+                <a href="<?= e(url('student/')) ?>" class="btn-secondary"><?= icon('close-line') ?><?= te('common.cancel') ?></a>
             </div>
         </div>
     </form>

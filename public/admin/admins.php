@@ -62,7 +62,7 @@ render('layout/admin_header', ['title' => t('nav.admins'), 'active' => 'admins']
             <p class="font-medium"><?= e(t('admins.new_password', ['name' => $issued['name']])) ?></p>
             <p class="mt-2 flex flex-wrap items-center gap-3">
                 <span id="new-password" class="select-all font-mono text-xl font-bold text-ink-900"><?= e($issued['password']) ?></span>
-                <button type="button" class="btn-secondary" data-copy="#new-password" data-copied="<?= te('action.copied') ?>"><?= te('action.copy') ?></button>
+                <button type="button" class="btn-secondary" data-copy="#new-password" data-copied="<?= te('action.copied') ?>"><?= icon('ui-copy') ?><?= te('action.copy') ?></button>
             </p>
         </div>
     <?php endif; ?>
@@ -88,13 +88,13 @@ render('layout/admin_header', ['title' => t('nav.admins'), 'active' => 'admins']
                         <td><?= e($a['last_login_at'] ? format_date($a['last_login_at'], true) : t('admins.never')) ?></td>
                         <td>
                             <div class="flex gap-2">
-                                <a class="btn-secondary" href="<?= e(url('admin/admins.php?edit=' . $a['id'])) ?>"><?= te('common.edit') ?></a>
+                                <a class="btn-secondary" href="<?= e(url('admin/admins.php?edit=' . $a['id'])) ?>"><?= icon('ui-edit') ?><?= te('common.edit') ?></a>
                                 <?php if ((int)$a['id'] !== $me): ?>
                                     <form method="post" action="<?= e(url('admin/admins.php')) ?>" data-confirm="<?= te('admins.reset_confirm') ?>">
                                         <?= csrf_field() ?>
                                         <input type="hidden" name="action" value="reset">
                                         <input type="hidden" name="id" value="<?= e($a['id']) ?>">
-                                        <button type="submit" class="btn-secondary"><?= te('admins.reset') ?></button>
+                                        <button type="submit" class="btn-secondary"><?= icon('key') ?><?= te('admins.reset') ?></button>
                                     </form>
                                 <?php endif; ?>
                             </div>
@@ -106,7 +106,7 @@ render('layout/admin_header', ['title' => t('nav.admins'), 'active' => 'admins']
         </div></section>
 
         <section class="card"><div class="card-body">
-            <h2 class="section-title"><?= e($editing ? t('admins.edit_title', ['name' => $editing['username']]) : t('admins.add_title')) ?></h2>
+            <h2 class="section-title"><?= icon($editing ? 'ui-edit' : 'plus', 'mr-2') ?><?= e($editing ? t('admins.edit_title', ['name' => $editing['username']]) : t('admins.add_title')) ?></h2>
             <form method="post" action="<?= e(url('admin/admins.php' . ($editing ? '?edit=' . $editId : ''))) ?>" class="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="save">
@@ -132,8 +132,8 @@ render('layout/admin_header', ['title' => t('nav.admins'), 'active' => 'admins']
                 <?php endif; ?>
                 </div>
                 <div class="col-span-full flex gap-2">
-                    <button type="submit" class="btn-primary"><?= te($editing ? 'common.save' : 'common.add') ?></button>
-                    <?php if ($editing): ?><a class="btn-secondary" href="<?= e(url('admin/admins.php')) ?>"><?= te('common.cancel') ?></a><?php endif; ?>
+                    <button type="submit" class="btn-primary"><?= icon($editing ? 'save' : 'plus') ?><?= te($editing ? 'common.save' : 'common.add') ?></button>
+                    <?php if ($editing): ?><a class="btn-secondary" href="<?= e(url('admin/admins.php')) ?>"><?= icon('close-line') ?><?= te('common.cancel') ?></a><?php endif; ?>
                 </div>
             </form>
         </div></section>

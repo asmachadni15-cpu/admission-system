@@ -36,8 +36,8 @@ render('layout/admin_header', ['title' => t('nav.activity'), 'active' => 'activi
             form_select('what', t('activity.action'), $actions, $any);
             ?>
             <div class="flex items-end gap-2">
-                <button type="submit" class="btn-primary"><?= te('list.filter') ?></button>
-                <a href="<?= e(url('admin/activity.php')) ?>" class="btn-secondary"><?= te('common.reset') ?></a>
+                <button type="submit" class="btn-primary"><?= icon('filter') ?><?= te('list.filter') ?></button>
+                <a href="<?= e(url('admin/activity.php')) ?>" class="btn-secondary"><?= icon('refresh') ?><?= te('common.reset') ?></a>
             </div>
         </div>
     </form>
@@ -83,11 +83,11 @@ render('layout/admin_header', ['title' => t('nav.activity'), 'active' => 'activi
         <?php if ($result['pages'] > 1): ?>
             <nav class="mt-4 flex items-center justify-between gap-3 text-sm" aria-label="pagination">
                 <?php if ($result['page'] > 1): ?>
-                    <a class="btn-secondary" href="<?= e($pageUrl($result['page'] - 1)) ?>"><?= te('list.prev') ?></a>
+                    <a class="btn-secondary" href="<?= e($pageUrl($result['page'] - 1)) ?>"><?= icon('arrow-left') ?><?= te('list.prev') ?></a>
                 <?php else: ?><span></span><?php endif; ?>
                 <span class="text-slate-600"><?= e(t('list.page', ['page' => $result['page'], 'pages' => $result['pages']])) ?></span>
                 <?php if ($result['page'] < $result['pages']): ?>
-                    <a class="btn-secondary" href="<?= e($pageUrl($result['page'] + 1)) ?>"><?= te('list.next') ?></a>
+                    <a class="btn-secondary" href="<?= e($pageUrl($result['page'] + 1)) ?>"><?= te('list.next') ?><?= icon('arrow-right') ?></a>
                 <?php else: ?><span></span><?php endif; ?>
             </nav>
         <?php endif; ?>

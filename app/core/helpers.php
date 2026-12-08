@@ -20,6 +20,12 @@ function e(mixed $value): string
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Decorative IcoFont icon (https://icofont.com): icon('home'). Always pair it with text or an aria-label. */
+function icon(string $name, string $class = ''): string
+{
+    return '<i class="icofont-' . e($name) . ($class !== '' ? ' ' . e($class) : '') . '" aria-hidden="true"></i>';
+}
+
 /** Absolute URL path for an app path: url('student/login.php'). */
 function url(string $path = ''): string
 {
@@ -167,13 +173,18 @@ function status_badge(string $status): string
         'pending' => 'badge-amber', 'under_review' => 'badge-blue', 'approved' => 'badge-green',
         'rejected' => 'badge-red', 'waitlisted' => 'badge-gray',
     ][$status] ?? 'badge-gray';
-    return '<span class="' . $class . '">' . te('status.' . $status) . '</span>';
+    $name = [
+        'pending' => 'sand-clock', 'under_review' => 'search-document', 'approved' => 'check-circled',
+        'rejected' => 'close-circled', 'waitlisted' => 'listing-box',
+    ][$status] ?? 'info-circle';
+    return '<span class="' . $class . '">' . icon($name, 'mr-1') . te('status.' . $status) . '</span>';
 }
 
 function payment_badge(string $status): string
 {
     $class = ['unpaid' => 'badge-red', 'submitted' => 'badge-amber', 'verified' => 'badge-green'][$status] ?? 'badge-gray';
-    return '<span class="' . $class . '">' . te('payment.' . $status) . '</span>';
+    $name = ['unpaid' => 'warning-alt', 'submitted' => 'sand-clock', 'verified' => 'check-circled'][$status] ?? 'info-circle';
+    return '<span class="' . $class . '">' . icon($name, 'mr-1') . te('payment.' . $status) . '</span>';
 }
 
 /* ---------- Security key ---------- */

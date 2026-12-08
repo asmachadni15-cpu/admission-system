@@ -43,7 +43,7 @@ render('layout/site_header', ['title' => t('login.title')]);
                     <input type="checkbox" class="h-4 w-4 accent-brand-600" data-reveal="#security_key">
                     <?= te('login.show_key') ?>
                 </label>
-                <button type="submit" class="btn-primary btn-lg w-full"><?= te('nav.login') ?></button>
+                <button type="submit" class="btn-primary btn-lg w-full"><?= icon('login') ?><?= te('nav.login') ?></button>
             </form>
 
             <p class="hint mt-4"><?= te('login.lost_key') ?></p>

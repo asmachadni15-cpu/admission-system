@@ -21,12 +21,13 @@ $contact = array_filter([
     <title><?= e($title) ?></title>
     <link rel="icon" href="<?= e(asset('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/icofont.min.css')) ?>">
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
 <body>
 <div class="no-print mx-auto flex max-w-[210mm] items-center justify-between gap-3 px-4 py-4" lang="<?= e($toolbar['lang']) ?>">
-    <a href="<?= e($toolbar['back']) ?>" class="btn-secondary"><?= e($toolbar['backLabel']) ?></a>
-    <button type="button" class="btn-primary" data-print><?= e($toolbar['printLabel']) ?></button>
+    <a href="<?= e($toolbar['back']) ?>" class="btn-secondary"><?= icon('arrow-left') ?><?= e($toolbar['backLabel']) ?></a>
+    <button type="button" class="btn-primary" data-print><?= icon('print') ?><?= e($toolbar['printLabel']) ?></button>
 </div>
 
 <main class="print-page mx-auto mb-8 max-w-[210mm] border border-slate-200 bg-white p-5 text-[13px] leading-snug shadow-sm sm:p-[12mm]">

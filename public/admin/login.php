@@ -31,6 +31,7 @@ form_ctx(['username' => old('username')]);
     <title><?= te('login.title') ?> — <?= te('site.name') ?></title>
     <link rel="icon" href="<?= e(asset('img/logo.png')) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/icofont.min.css')) ?>">
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
 <body class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
@@ -49,7 +50,7 @@ form_ctx(['username' => old('username')]);
                 form_input('username', t('field.username'), ['attrs' => ['maxlength' => 50, 'required' => 'required', 'autocomplete' => 'username', 'autocapitalize' => 'none']]);
                 form_input('password', t('field.password'), ['type' => 'password', 'attrs' => ['maxlength' => 200, 'required' => 'required', 'autocomplete' => 'current-password']]);
                 ?>
-                <button type="submit" class="btn-primary w-full"><?= te('login.submit') ?></button>
+                <button type="submit" class="btn-primary w-full"><?= icon('login') ?><?= te('login.submit') ?></button>
             </form>
         </div>
     </div>

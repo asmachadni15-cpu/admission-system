@@ -31,7 +31,7 @@ render('layout/admin_header', ['title' => t('nav.settings'), 'active' => 'settin
 <form method="post" action="<?= e(url('admin/settings.php')) ?>" class="max-w-3xl space-y-4">
     <?= csrf_field() ?>
     <section class="card"><div class="card-body">
-        <h2 class="section-title"><?= te('settings.institute') ?></h2>
+        <h2 class="section-title"><?= icon('institution', 'mr-2') ?><?= te('settings.institute') ?></h2>
         <p class="hint mb-4"><?= te('settings.institute_help') ?></p>
         <div class="grid gap-4 sm:grid-cols-2">
             <?php
@@ -45,10 +45,10 @@ render('layout/admin_header', ['title' => t('nav.settings'), 'active' => 'settin
     </div></section>
 
     <section class="card"><div class="card-body">
-        <h2 class="section-title"><?= te('settings.instructions') ?></h2>
+        <h2 class="section-title"><?= icon('info-circle', 'mr-2') ?><?= te('settings.instructions') ?></h2>
         <?php form_textarea('admission_instructions_bn', t('field.admission_instructions_bn'), ['rows' => 10, 'hint' => t('settings.instructions_help'), 'attrs' => ['maxlength' => 5000, 'lang' => 'bn']]); ?>
     </div></section>
 
-    <button type="submit" class="btn-primary"><?= te('common.save') ?></button>
+    <button type="submit" class="btn-primary"><?= icon('save') ?><?= te('common.save') ?></button>
 </form>
 <?php render('layout/admin_footer'); ?>

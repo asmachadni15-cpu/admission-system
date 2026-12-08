@@ -18,7 +18,7 @@ if (!admission_open()) {
         <div class="card-body">
             <h1 class="mb-2 text-xl font-semibold text-ink-700"><?= te('admission.closed_title') ?></h1>
             <p class="text-sm text-slate-600"><?= te('admission.closed_text') ?></p>
-            <a href="<?= e(url('')) ?>" class="btn-secondary mt-5"><?= te('common.back') ?></a>
+            <a href="<?= e(url('')) ?>" class="btn-secondary mt-5"><?= icon('arrow-left') ?><?= te('common.back') ?></a>
         </div>
     </div>
     <?php
@@ -123,7 +123,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
         <?= csrf_field() ?>
 
         <section class="card"><div class="card-body">
-            <h2 class="section-title"><?= te('admission.sec_personal') ?></h2>
+            <h2 class="section-title"><?= icon('user-alt-3', 'mr-2') ?><?= te('admission.sec_personal') ?></h2>
             <div class="grid gap-4 sm:grid-cols-2">
                 <?php
                 form_input('name_bn', t('field.name_bn'), ['attrs' => ['maxlength' => 120, 'autocomplete' => 'off', 'lang' => 'bn']]);
@@ -141,7 +141,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
         </div></section>
 
         <section class="card"><div class="card-body">
-            <h2 class="section-title"><?= te('admission.sec_address') ?></h2>
+            <h2 class="section-title"><?= icon('location-pin', 'mr-2') ?><?= te('admission.sec_address') ?></h2>
             <div class="grid gap-4 sm:grid-cols-2">
                 <?php
                 form_textarea('present_address', t('field.present_address'), ['attrs' => ['maxlength' => 255]]);
@@ -155,7 +155,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
         </div></section>
 
         <section class="card"><div class="card-body">
-            <h2 class="section-title"><?= te('admission.sec_ssc') ?></h2>
+            <h2 class="section-title"><?= icon('graduate', 'mr-2') ?><?= te('admission.sec_ssc') ?></h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <?php
                 form_input('ssc_year', t('field.ssc_year'), ['attrs' => ['inputmode' => 'numeric', 'maxlength' => 4, 'placeholder' => date('Y') . ''], 'hint' => '']);
@@ -169,7 +169,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
         </div></section>
 
         <section class="card"><div class="card-body">
-            <h2 class="section-title"><?= te('admission.sec_choice') ?></h2>
+            <h2 class="section-title"><?= icon('institution', 'mr-2') ?><?= te('admission.sec_choice') ?></h2>
             <div class="grid gap-4 sm:grid-cols-2">
                 <?php
                 form_select('department_id', t('field.department_id'), $lists['departments']);
@@ -179,7 +179,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
         </div></section>
 
         <section class="card"><div class="card-body">
-            <h2 class="section-title"><?= te('admission.sec_docs') ?></h2>
+            <h2 class="section-title"><?= icon('upload-alt', 'mr-2') ?><?= te('admission.sec_docs') ?></h2>
 
             <div class="mb-6 flex flex-col items-start gap-4 sm:flex-row">
                 <img id="photo-preview" alt="" class="hidden h-32 w-28 rounded-md border border-slate-200 object-cover">
@@ -214,7 +214,7 @@ render('layout/site_header', ['title' => t('admission.title')]);
                 <?= te('admission.have_account') ?>
                 <a href="<?= e(url('student/login.php')) ?>" class="font-medium text-brand-700 hover:underline"><?= te('nav.login') ?></a>
             </p>
-            <button type="submit" class="btn-primary btn-lg w-full sm:w-auto"><?= te('admission.submit') ?></button>
+            <button type="submit" class="btn-primary btn-lg w-full sm:w-auto"><?= icon('paper-plane') ?><?= te('admission.submit') ?></button>
         </div>
     </form>
 </div>

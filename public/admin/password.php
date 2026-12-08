@@ -30,7 +30,7 @@ render('layout/admin_header', ['title' => t('nav.password'), 'active' => 'passwo
         form_input('new_password', t('field.new_password'), ['type' => 'password', 'hint' => t('password.rules'), 'attrs' => ['maxlength' => 72, 'required' => 'required', 'autocomplete' => 'new-password']]);
         form_input('confirm_password', t('field.confirm_password'), ['type' => 'password', 'attrs' => ['maxlength' => 72, 'required' => 'required', 'autocomplete' => 'new-password']]);
         ?>
-        <button type="submit" class="btn-primary"><?= te('common.save') ?></button>
+        <button type="submit" class="btn-primary"><?= icon('save') ?><?= te('common.save') ?></button>
     </div>
 </form>
 <?php render('layout/admin_footer'); ?>

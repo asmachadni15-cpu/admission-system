@@ -31,9 +31,9 @@
       if (src) {
         var text = (src.value !== undefined ? src.value : src.textContent).trim();
         var done = function () {
-          var original = c.textContent;
+          var original = c.innerHTML;
           c.textContent = c.getAttribute('data-copied') || 'Copied';
-          setTimeout(function () { c.textContent = original; }, 1800);
+          setTimeout(function () { c.innerHTML = original; }, 1800);
         };
         if (navigator.clipboard && window.isSecureContext) {
           navigator.clipboard.writeText(text).then(done);
