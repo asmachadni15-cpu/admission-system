@@ -11,8 +11,19 @@ $active = $active ?? '';
 $menu = [
     'dashboard'    => ['label' => t('nav.dashboard'), 'href' => 'admin/'],
     'applications' => ['label' => t('nav.applications'), 'href' => 'admin/applications.php'],
-    'password'     => ['label' => t('nav.password'), 'href' => 'admin/password.php'],
 ];
+if ($admin['role'] === 'super_admin') {
+    $menu += [
+        'settings'    => ['label' => t('nav.settings'), 'href' => 'admin/settings.php'],
+        'sessions'    => ['label' => t('nav.sessions'), 'href' => 'admin/sessions.php'],
+        'departments' => ['label' => t('nav.departments'), 'href' => 'admin/master.php?type=departments'],
+        'shifts'      => ['label' => t('nav.shifts'), 'href' => 'admin/master.php?type=shifts'],
+        'boards'      => ['label' => t('nav.boards'), 'href' => 'admin/master.php?type=boards'],
+        'admins'      => ['label' => t('nav.admins'), 'href' => 'admin/admins.php'],
+        'activity'    => ['label' => t('nav.activity'), 'href' => 'admin/activity.php'],
+    ];
+}
+$menu['password'] = ['label' => t('nav.password'), 'href' => 'admin/password.php'];
 ?><!DOCTYPE html>
 <html lang="en">
 <head>

@@ -277,3 +277,40 @@ function regenerate_security_key(int $id): ?string
     log_activity('application.key_regenerated', 'application', $id);
     return $key;
 }
+
+/* ---------- CSV export ---------- */
+
+/** All applications matching the list filters, with every column staff need in a spreadsheet. */
+function application_export(array $filters): array
+{
+    [$where, $params] = application_where($filters);
+    return db_all(
+        "SELECT a.application_no, x.title AS session, a.name_en, a.name_bn, a.father_name_en, a.father_name_bn,
+                a.mother_name_en, a.mother_name_bn, a.date_of_birth, a.gender, a.mobile_no, a.email,
+                a.present_address, a.permanent_address, a.ssc_roll, a.ssc_year, b.name_en AS board, a.ssc_reg_no,
+                a.ssc_group, a.ssc_gpa, d.name_en AS department, s.name_en AS shift, a.status, a.payment_status,
+                (SELECT p.transaction_id FROM payments p WHERE p.application_id = a.id ORDER BY p.updated_at DESC, p.id DESC LIMIT 1) AS transaction_id,
+                (SELECT r.receipt_no FROM receipts r WHERE r.application_id = a.id ORDER BY r.id DESC LIMIT 1) AS receipt_no,
+                a.created_at
+           FROM applications a
+           JOIN departments d ON d.id = a.department_id
+           JOIN shifts s ON s.id = a.shift_id
+           JOIN boards b ON b.id = a.ssc_board_id
+           JOIN admission_sessions x ON x.id = a.session_id
+          WHERE $where
+          ORDER BY a.id",
+        $params
+    );
+}
+
+/** Make one CSV cell safe to open in a spreadsheet. */
+function csv_cell(mixed $value): string
+{
+    $v = (string)$value;
+    // Digit strings with a leading zero (mobile, roll) would lose it in Excel.
+    if (preg_match('/^0\d+$/', $v)) {
+        return '="' . $v . '"';
+    }
+    // Neutralise formula injection from applicant-supplied text.
+    return preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v;
+}

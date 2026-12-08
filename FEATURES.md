@@ -78,7 +78,7 @@ Single multi-section form, Bangla labels, client + server validation.
 ## 9. Delivery phases — progress checklist
 Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 
-**Overall: Phases 1–5 of 7 complete**
+**Overall: Phases 1–6 of 7 complete**
 
 ### Phase 1 — Foundation ✅ (commit `980dfa4`)
 - [x] Folder structure, `.gitignore`, README, CLAUDE.md
@@ -136,21 +136,20 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Print CSS (one A4 page each, also with maximum-length data) + "Print / Save as PDF" button
 - [ ] Not done (optional): QR / verification code, amount in words
 
-### Phase 6 — Admin management
-- [ ] Departments CRUD (names bn/en, seats, active, order)
-- [ ] Shifts and boards management
-- [ ] Admission session + fee + open/close dates
-- [ ] Instructions text and institute info editor
-- [ ] Admin users (create, disable, reset password, roles)
-- [ ] CSV export of filtered applications
-- [ ] Activity log viewer
+### Phase 6 — Admin management ✅
+- [x] Departments CRUD (names bn/en, seats, active, order); delete only when unused
+- [x] Shifts and boards management
+- [x] Admission session + fee + open/close dates (one active session)
+- [x] Instructions text and institute info editor (also shown in the public footer and on printed documents)
+- [x] Admin users (create, disable, reset password, roles). Super admin: settings, master data, users, activity log. Staff: applications, payments, keys, export
+- [x] CSV export of filtered applications (UTF-8 for Excel, formula-injection safe, logged)
+- [x] Activity log viewer
 
 ### Phase 7 — Hardening & QA
 - [ ] Security review (SQLi/XSS/CSRF/upload/session/authorization checks)
 - [ ] Authorization tests: student can only see own data
 - [ ] Mobile responsive + accessibility pass
 - [ ] Sample/demo data script
-- [ ] Final README / deployment guide (Apache/Nginx, production config)
 
 ## 10. Confirmed decisions
 1. **Security key is auto-generated** after registration completes (random, e.g. 8 chars, no ambiguous characters). Shown **once** on the success page with a copy button and a warning that the student is responsible for saving it. Stored hashed only; it cannot be recovered. Login = SSC passing year + SSC roll + security key. (Admin can regenerate a new key for a student on request; old key is invalidated.)

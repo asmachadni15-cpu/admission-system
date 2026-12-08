@@ -18,6 +18,9 @@ if (!student_can_edit($app)) {
 
 $withChoice = student_can_change_choice($app);
 $lists      = admission_lists();
+// Keep the current choice selectable even if the office has since deactivated it.
+$lists['departments'] += [(int)$app['department_id'] => $app['department_bn']];
+$lists['shifts']      += [(int)$app['shift_id'] => $app['shift_bn']];
 $values     = [];
 foreach ([...STUDENT_EDIT_FIELDS, ...STUDENT_EDIT_CHOICE_FIELDS] as $f) {
     $values[$f] = (string)$app[$f];

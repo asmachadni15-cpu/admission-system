@@ -54,7 +54,12 @@ render('layout/admin_header', ['title' => t('nav.applications'), 'active' => 'ap
 
     <section class="card">
         <div class="card-body">
-            <p class="mb-3 text-sm text-slate-600"><?= e(t('list.count', ['count' => $result['total']])) ?></p>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <p class="text-sm text-slate-600"><?= e(t('list.count', ['count' => $result['total']])) ?></p>
+                <?php if ($result['total'] > 0): ?>
+                    <a class="btn-secondary" href="<?= e(url('admin/export.php?' . http_build_query(array_filter($filters, static fn(string $v): bool => $v !== '')))) ?>"><?= te('list.export') ?></a>
+                <?php endif; ?>
+            </div>
             <?php render('partials/application_table', ['rows' => $result['rows']]); ?>
 
             <?php if ($result['pages'] > 1): ?>
