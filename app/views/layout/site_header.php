@@ -17,6 +17,7 @@ $title   = $title ?? t('site.tagline');
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
 <body class="flex min-h-screen flex-col">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-900 focus:shadow-lg"><?= te('common.skip') ?></a>
 <header class="no-print border-b border-slate-200 bg-white">
     <div class="container-page flex items-center justify-between py-3">
         <a href="<?= e(url('')) ?>" class="flex items-center gap-3">
@@ -52,5 +53,5 @@ $title   = $title ?? t('site.tagline');
     <div class="h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-accent-600"></div>
 </header>
 
-<main class="container-page w-full flex-1 py-8">
+<main id="main" tabindex="-1" class="container-page w-full flex-1 py-8">
 <?php render('partials/flash'); ?>

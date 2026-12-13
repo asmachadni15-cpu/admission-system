@@ -22,6 +22,10 @@ return [
         'max_attempts'         => 5,     // failed logins per identifier before lockout
         'max_attempts_ip'      => 20,    // failed logins per IP before lockout
         'lockout_minutes'      => 15,
+        'max_registrations_ip' => 10,    // public admission submissions per IP ...
+        'register_window_minutes' => 60, // ... per this many minutes
+        'max_registrations_ip'    => 10,  // public admission submissions per IP ...
+        'register_window_minutes' => 60,  // ... within this many minutes
         'key_length'           => 8,     // auto-generated student security key length
     ],
     'upload' => [

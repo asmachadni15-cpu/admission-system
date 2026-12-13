@@ -41,6 +41,25 @@ function login_succeeded(string $scope, string $identifier): void
     db_query('DELETE FROM login_attempts WHERE scope = ? AND identifier = ?', [$scope, $identifier]);
 }
 
+/**
+ * Public registration throttle (per IP): true when this IP already submitted too many applications recently.
+ * Each submission that reaches the upload/insert stage is recorded with register_attempt().
+ */
+function register_throttled(): bool
+{
+    $since = date('Y-m-d H:i:s', time() - (int)config('security.register_window_minutes', 60) * 60);
+    $n = (int)db_value(
+        "SELECT COUNT(*) FROM login_attempts WHERE scope = 'register' AND ip = ? AND created_at >= ?",
+        [client_ip(), $since]
+    );
+    return $n >= (int)config('security.max_registrations_ip', 10);
+}
+
+function register_attempt(): void
+{
+    login_failed('register', 'ip');
+}
+
 /** Verify against a dummy hash so "unknown user" takes as long as "wrong password". */
 function dummy_verify(string $secret): void
 {

@@ -111,6 +111,7 @@ function send_security_headers(): void
     if (PHP_SAPI === 'cli' || headers_sent()) {
         return;
     }
+    header_remove('X-Powered-By');
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: strict-origin-when-cross-origin');

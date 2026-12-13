@@ -27,3 +27,11 @@ See [FEATURES.md](FEATURES.md) for scope and [CLAUDE.md](CLAUDE.md) for conventi
 - `app/` — core, lang, views, config (not web accessible)
 - `database/` — `schema.sql`, `seed.sql`, `install.php`
 - `storage/` — uploads and logs (not web accessible)
+
+## Demo data and tests
+```
+php database/demo.php --count=25     # fake applicants (prints a few student logins); --remove deletes them again
+php -S localhost:8099 -t public      # then, in another terminal:
+php tests/authz.php                  # authorization / CSRF / lockout / header checks (needs 2+ demo applicants)
+```
+Existing database from before Phase 7: run `php database/migrations/004_register_throttle.php`.

@@ -170,7 +170,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 CREATE TABLE IF NOT EXISTS login_attempts (
     id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    scope      ENUM('student','admin') NOT NULL,
+    scope      ENUM('student','admin','register') NOT NULL,
     identifier VARCHAR(100) NOT NULL,
     ip         VARCHAR(45) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

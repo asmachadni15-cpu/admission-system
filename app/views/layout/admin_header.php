@@ -37,6 +37,7 @@ $menu['password'] = ['label' => t('nav.password'), 'icon' => 'key', 'href' => 'a
     <script src="<?= e(asset('js/app.js')) ?>" defer></script>
 </head>
 <body class="min-h-screen lg:flex">
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-ink-900 focus:shadow-lg"><?= te('common.skip') ?></a>
 <aside id="admin-sidebar" class="no-print hidden w-full shrink-0 border-r border-slate-200 bg-white lg:block lg:w-60">
     <div class="flex items-center gap-3 border-b border-slate-200 px-4 py-4">
         <img src="<?= e(asset('img/logo.png')) ?>" alt="" class="h-10 w-10">
@@ -74,5 +75,5 @@ $menu['password'] = ['label' => t('nav.password'), 'icon' => 'key', 'href' => 'a
     </header>
     <div class="h-1 bg-gradient-to-r from-brand-600 via-brand-600 to-accent-600 no-print"></div>
 
-    <main class="flex-1 p-4 sm:p-6">
+    <main id="main" tabindex="-1" class="flex-1 p-4 sm:p-6">
 <?php render('partials/flash'); ?>

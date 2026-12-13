@@ -146,10 +146,10 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Activity log viewer
 
 ### Phase 7 — Hardening & QA
-- [ ] Security review (SQLi/XSS/CSRF/upload/session/authorization checks)
-- [ ] Authorization tests: student can only see own data
-- [ ] Mobile responsive + accessibility pass
-- [ ] Sample/demo data script
+- [x] Security review (SQLi/XSS/CSRF/upload/session/authorization checks)
+- [x] Authorization tests: student can only see own data
+- [x] Mobile responsive + accessibility pass
+- [x] Sample/demo data script
 
 ## 10. Confirmed decisions
 1. **Security key is auto-generated** after registration completes (random, e.g. 8 chars, no ambiguous characters). Shown **once** on the success page with a copy button and a warning that the student is responsible for saving it. Stored hashed only; it cannot be recovered. Login = SSC passing year + SSC roll + security key. (Admin can regenerate a new key for a student on request; old key is invalidated.)

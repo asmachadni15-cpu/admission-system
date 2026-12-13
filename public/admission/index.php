@@ -43,12 +43,17 @@ if (is_post()) {
 
     $stored = [];
     $failure = '';
-    if (!$errors) {
+    $status = 500;
+    if (!$errors && register_throttled()) {
+        $failure = t('admission.throttled');
+        $status = 429;
+    } elseif (!$errors) {
+        register_attempt();
         [$uploadErrors, $stored] = store_admission_uploads($_FILES);
         $errors += $uploadErrors;
     }
 
-    if (!$errors) {
+    if (!$errors && $failure === '') {
         try {
             $result = create_application($clean, $stored, $session);
             $_SESSION['admission_done'] = [
@@ -73,7 +78,7 @@ if (is_post()) {
     }
     $message = $errors ? t('admission.fix_errors') : $failure;
     if (is_ajax()) {
-        json_response(['message' => $message, 'errors' => (object)$errors], $errors ? 422 : 500);
+        json_response(['message' => $message, 'errors' => (object)$errors], $errors ? 422 : $status);
     }
     flash('error', $message);
 }

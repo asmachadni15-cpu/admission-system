@@ -18,6 +18,7 @@ return [
     'common.save'    => 'Save',
     'common.cancel'  => 'Cancel',
     'common.back'    => 'Back',
+    'common.skip'    => 'Skip to main content',
     'common.search'  => 'Search',
     'common.reset'   => 'Reset',
     'common.edit'    => 'Edit',
