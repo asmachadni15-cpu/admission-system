@@ -90,7 +90,7 @@ for ($i = 1; $i <= $count; $i++) {
         'present_address' => 'Demo address, Feni', 'permanent_address' => 'Demo address, Feni',
         'ssc_year' => (string)$year, 'ssc_roll' => $roll, 'ssc_board_id' => (string)$boards[array_rand($boards)],
         'ssc_reg_no' => '1' . random_int(100000000, 999999999), 'ssc_gpa' => number_format(random_int(300, 500) / 100, 2),
-        'ssc_group' => 'Science', 'department_id' => (string)$depts[array_rand($depts)], 'shift_id' => (string)$shifts[array_rand($shifts)],
+        'ssc_group' => ADMISSION_GROUPS[array_rand(ADMISSION_GROUPS)], 'department_id' => (string)$depts[array_rand($depts)], 'shift_id' => (string)$shifts[array_rand($shifts)],
     ];
     try {
         $r = create_application($data, $files, $session);
