@@ -3,24 +3,34 @@
 Raw PHP 8.x + MySQL (PDO) + Tailwind CSS + vanilla JS. Student panel in Bangla, admin panel in English.
 See [FEATURES.md](FEATURES.md) for scope and [CLAUDE.md](CLAUDE.md) for conventions.
 
-## Setup (local)
-1. **Config:** copy `app/config/config.example.php` to `app/config/config.php` and set the DB credentials.
-2. **Database + first admin:**
+## First-time setup
+Do this once on a new machine or server. A fresh clone has no `config.php`, because it is gitignored.
+
+**Requirements:** PHP 8.1+ with the `pdo_mysql`, `fileinfo` and `mbstring` extensions, and MySQL 8 or MariaDB running.
+
+1. **Config:** copy `app/config/config.example.php` to `app/config/config.php` and set the `db` section (`host`, `port`, `name`, `user`, `pass`). Keep `debug` set to `false` anywhere except your own machine.
+2. **Database + first admin:** creates the database, all 12 tables, the seed data (departments, shifts, boards, admission session, settings) and the admin account.
    ```
    php database/install.php --admin-user=admin --admin-pass=YourStrongPassword
    ```
-   (omit `--admin-pass` to get a random one printed; add `--fresh` to drop all tables first — destroys data).
-   Existing database from an earlier phase? Run the migrations in `database/migrations/` in order, e.g.
-   `php database/migrations/001_application_documents.php` (safe to re-run).
+   - Without `--admin-pass` a random password is generated and printed once, so copy it.
+   - `--fresh` drops all tables first and destroys data. Never use it on a live database.
+   - A fresh install needs no migrations: `schema.sql` already includes them. Run the files in `database/migrations/` in order only on a database created before Phase 7 (each is safe to re-run).
+   - Laravel Herd: PHP is not on PATH, so use the full path, e.g. `%USERPROFILE%\.config\herd\bin\php84\php.exe database/install.php ...`
 3. **Serve `public/` as the web root.**
-   - Laravel Herd: the `public/` folder is detected automatically → `http://admission-system.test`
+   - Laravel Herd: detected automatically at `http://admission-system.test`
    - or: `php -S localhost:8000 -t public`
-4. **Tailwind** (standalone CLI, no Node needed). Download `tailwindcss` for your OS from the Tailwind releases page into `tools/`, then:
-   ```
-   tools/tailwindcss -i src/input.css -o public/assets/css/app.css --minify          # build
-   tools/tailwindcss -i src/input.css -o public/assets/css/app.css --watch           # while developing
-   ```
-   The compiled `app.css` is committed so production needs no build step.
+4. **Storage:** `storage/uploads` and `storage/logs` must be writable by the web server. They are created automatically if the parent folder is writable, and they stay outside the web root on purpose.
+5. **Check it works:** open the home page, then sign in at `/admin/login.php`. Under **Sessions & fee**, make sure the active session's open/close dates cover today and the fee is right. The seed dates are fixed, and outside them the home page shows admission as closed. Review **Settings** (institute name, address, admission instructions).
+
+**Before going live:** change the admin password, remove any demo applicants, serve over HTTPS (cookies get the `Secure` flag automatically), and set PHP `upload_max_filesize` and `post_max_size` above 1 MB, since a photo and three documents are uploaded in one request.
+
+### Tailwind (only when you change views or classes)
+The compiled `public/assets/css/app.css` is committed, so production needs no build step. To rebuild, use the standalone CLI in `tools/` (download `tailwindcss` for your OS from the Tailwind releases page if it is missing; no Node needed):
+```
+tools/tailwindcss -i src/input.css -o public/assets/css/app.css --minify          # build
+tools/tailwindcss -i src/input.css -o public/assets/css/app.css --watch           # while developing
+```
 
 ## Layout
 - `public/` — web root (pages, assets)
@@ -34,4 +44,4 @@ php database/demo.php --count=25     # fake applicants (prints a few student log
 php -S localhost:8099 -t public      # then, in another terminal:
 php tests/authz.php                  # authorization / CSRF / lockout / header checks (needs 2+ demo applicants)
 ```
-Existing database from before Phase 7: run `php database/migrations/004_register_throttle.php`.
+Database created before Phase 7: run `php database/migrations/004_register_throttle.php`.
