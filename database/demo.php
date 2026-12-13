@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * CLI: fill the database with fake applicants for demos and manual testing.
  *
- *   php database/demo.php [--count=25]      add demo applicants (names are obviously fake, mobile 01700000xxx)
+ *   php database/demo.php [--count=25]      add demo applicants (Bangladeshi names; identified for removal by mobile 01700000xxx)
  *   php database/demo.php --remove          delete every demo applicant and its files again
  *
  * Demo applicants all use SSC year = last year and rolls 900001+, so they never clash with real ones.
@@ -65,10 +65,27 @@ $count = max(1, min(500, (int)($opts['count'] ?? 25)));
 $year = (int)date('Y') - 1;
 
 $names = [
-    ['রহিম উদ্দিন', 'Rahim Uddin'], ['করিম হোসেন', 'Karim Hossain'], ['সুমাইয়া আক্তার', 'Sumaiya Akter'],
-    ['নাহিদ ইসলাম', 'Nahid Islam'], ['তানজিলা বেগম', 'Tanzila Begum'], ['ফারহান চৌধুরী', 'Farhan Chowdhury'],
-    ['মেহজাবিন খানম', 'Mehjabin Khanam'], ['আরিফুল হক', 'Ariful Haque'], ['জান্নাতুল ফেরদৌস', 'Jannatul Ferdous'],
-    ['শাহরিয়ার আহমেদ', 'Shahriar Ahmed'],
+    ['মোঃ রাকিবুল হাসান', 'Md. Rakibul Hasan'], ['সুমাইয়া আক্তার', 'Sumaiya Akter'], ['নাহিদ ইসলাম', 'Nahid Islam'],
+    ['তানজিলা বেগম', 'Tanzila Begum'], ['ফারহান চৌধুরী', 'Farhan Chowdhury'], ['মেহজাবিন খানম', 'Mehjabin Khanam'],
+    ['আরিফুল হক', 'Ariful Haque'], ['জান্নাতুল ফেরদৌস', 'Jannatul Ferdous'], ['শাহরিয়ার আহমেদ', 'Shahriar Ahmed'],
+    ['মোঃ সোহেল রানা', 'Md. Sohel Rana'], ['ফাতেমা তুজ জোহরা', 'Fatema Tuz Zohra'], ['আবদুল্লাহ আল মামুন', 'Abdullah Al Mamun'],
+    ['নুসরাত জাহান', 'Nusrat Jahan'], ['ইমরান হোসেন', 'Imran Hossain'], ['সাদিয়া সুলতানা', 'Sadia Sultana'],
+    ['মাহফুজ আলম', 'Mahfuz Alam'], ['রুবিনা ইয়াসমিন', 'Rubina Yasmin'], ['তানভীর আহমেদ', 'Tanvir Ahmed'],
+];
+$fathers = [
+    ['মোঃ আবদুর রহিম', 'Md. Abdur Rahim'], ['মোঃ কামাল উদ্দিন', 'Md. Kamal Uddin'], ['আবুল কালাম', 'Abul Kalam'],
+    ['মোঃ শহিদুল ইসলাম', 'Md. Shahidul Islam'], ['নুরুল আমিন', 'Nurul Amin'], ['মোঃ জাহাঙ্গীর আলম', 'Md. Jahangir Alam'],
+    ['আবদুল মান্নান', 'Abdul Mannan'], ['মোঃ হারুন অর রশিদ', 'Md. Harun Or Rashid'],
+];
+$mothers = [
+    ['মোছাঃ রোকেয়া বেগম', 'Mst. Rokeya Begum'], ['মোছাঃ শিরিনা আক্তার', 'Mst. Shirina Akter'], ['ফাতেমা খাতুন', 'Fatema Khatun'],
+    ['মোছাঃ নাসিমা বেগম', 'Mst. Nasima Begum'], ['সালমা আক্তার', 'Salma Akter'], ['মোছাঃ হালিমা খাতুন', 'Mst. Halima Khatun'],
+    ['রহিমা বেগম', 'Rahima Begum'], ['মোছাঃ জেসমিন আরা', 'Mst. Jesmin Ara'],
+];
+$addresses = [
+    'গ্রাম: উত্তর শর্শদী, ডাকঘর: ফেনী সদর, ফেনী', 'মহিপাল, ফেনী সদর, ফেনী', 'ট্রাংক রোড, ফেনী পৌরসভা, ফেনী',
+    'গ্রাম: ছাগলনাইয়া সদর, ছাগলনাইয়া, ফেনী', 'গ্রাম: দাগনভূঞা সদর, দাগনভূঞা, ফেনী', 'গ্রাম: পরশুরাম সদর, পরশুরাম, ফেনী',
+    'গ্রাম: ফুলগাজী সদর, ফুলগাজী, ফেনী', 'গ্রাম: সোনাগাজী সদর, সোনাগাজী, ফেনী',
 ];
 $statuses = ['pending', 'pending', 'pending', 'under_review', 'approved', 'rejected', 'waitlisted'];
 
@@ -77,17 +94,20 @@ $made = 0;
 for ($i = 1; $i <= $count; $i++) {
     $roll = (string)($start + $i);
     $n = $names[array_rand($names)];
+    $f = $fathers[array_rand($fathers)];
+    $m = $mothers[array_rand($mothers)];
+    $addr = $addresses[array_rand($addresses)];
     $files = [
         'photo' => demo_file('photos'), 'confirmation' => demo_file('docs'),
         'transcript' => demo_file('docs'), 'payment' => demo_file('docs'),
     ];
     $data = [
-        'name_bn' => $n[0], 'name_en' => $n[1] . ' (Demo)',
-        'father_name_bn' => 'ডেমো পিতা', 'father_name_en' => 'Demo Father',
-        'mother_name_bn' => 'ডেমো মাতা', 'mother_name_en' => 'Demo Mother',
+        'name_bn' => $n[0], 'name_en' => $n[1],
+        'father_name_bn' => $f[0], 'father_name_en' => $f[1],
+        'mother_name_bn' => $m[0], 'mother_name_en' => $m[1],
         'date_of_birth' => (($year - 16) . '-0' . random_int(1, 9) . '-1' . random_int(0, 9)), 'gender' => random_int(0, 1) ? 'male' : 'female',
         'mobile_no' => DEMO_MOBILE_PREFIX . str_pad((string)$i, 3, '0', STR_PAD_LEFT), 'email' => '',
-        'present_address' => 'Demo address, Feni', 'permanent_address' => 'Demo address, Feni',
+        'present_address' => $addr, 'permanent_address' => $addr,
         'ssc_year' => (string)$year, 'ssc_roll' => $roll, 'ssc_board_id' => (string)$boards[array_rand($boards)],
         'ssc_reg_no' => '1' . random_int(100000000, 999999999), 'ssc_gpa' => number_format(random_int(300, 500) / 100, 2),
         'ssc_group' => ADMISSION_GROUPS[array_rand(ADMISSION_GROUPS)], 'department_id' => (string)$depts[array_rand($depts)], 'shift_id' => (string)$shifts[array_rand($shifts)],
