@@ -21,7 +21,7 @@ $tiles = [
     [t('status.rejected'), $stats['status']['rejected'], ['status' => 'rejected'], 'close-circled', 'bg-accent-100 text-accent-700'],
     [t('status.waitlisted'), $stats['status']['waitlisted'], ['status' => 'waitlisted'], 'listing-box', 'bg-slate-100 text-slate-700'],
     [t('dashboard.to_verify'), $stats['payment']['submitted'], ['payment_status' => 'submitted'], 'bank-alt', 'bg-amber-100 text-amber-800'],
-    [t('dashboard.collected_today'), money(collection_total(date('Y-m-d'), date('Y-m-d'))['total']), ['report' => date('Y-m-d')], 'money-bag', 'bg-brand-100 text-brand-800'],
+    [t('dashboard.collected_today'), money(collection_total(date('Y-m-d'), date('Y-m-d'), 'verified')['total']), ['report' => date('Y-m-d')], 'money-bag', 'bg-brand-100 text-brand-800'],
 ];
 $listUrl = static fn(array $q): string => url('admin/applications.php' . ($q ? '?' . http_build_query($q) : ''));
 $tileUrl = static fn(array $q): string => isset($q['report'])
