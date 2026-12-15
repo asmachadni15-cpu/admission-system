@@ -9,7 +9,7 @@ const STUDENT_EDIT_FIELDS = ['mobile_no', 'email', 'present_address', 'permanent
 const STUDENT_EDIT_CHOICE_FIELDS = ['department_id', 'shift_id'];
 
 const APPLICATION_STATUSES = ['pending', 'under_review', 'approved', 'rejected', 'waitlisted'];
-const PAYMENT_STATUSES = ['unpaid', 'submitted', 'verified'];
+const PAYMENT_STATUSES = ['submitted', 'verified', 'rejected'];
 const APPLICATIONS_PER_PAGE = 20;
 
 /** One application with the names of its department, shift, board and session. */
@@ -289,8 +289,7 @@ function application_export(array $filters): array
                 a.mother_name_en, a.mother_name_bn, a.date_of_birth, a.gender, a.mobile_no, a.email,
                 a.present_address, a.permanent_address, a.ssc_roll, a.ssc_year, b.name_en AS board, a.ssc_reg_no,
                 a.ssc_group, a.ssc_gpa, d.name_en AS department, s.name_en AS shift, a.status, a.payment_status,
-                (SELECT p.transaction_id FROM payments p WHERE p.application_id = a.id ORDER BY p.updated_at DESC, p.id DESC LIMIT 1) AS transaction_id,
-                (SELECT r.receipt_no FROM receipts r WHERE r.application_id = a.id ORDER BY r.id DESC LIMIT 1) AS receipt_no,
+                a.fee_paid, a.receipt_no,
                 a.created_at
            FROM applications a
            JOIN departments d ON d.id = a.department_id

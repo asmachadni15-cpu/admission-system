@@ -40,7 +40,7 @@ if (is_post()) {
                 flash('error', t('action.note_required'));
                 break;
             }
-            if (review_payment($id, (int)post('payment_id'), $verify, $note, (int)$admin['id'])) {
+            if (review_payment($id, $verify, $note, (int)$admin['id'])) {
                 flash('success', t($verify ? 'action.verified_ok' : 'action.rejected_ok'));
             } else {
                 flash('error', t('action.payment_stale'));
@@ -66,7 +66,7 @@ unset($_SESSION['issued_key']);
 $newKey = is_array($issued) && $issued['id'] === $id ? $issued['key'] : null;
 
 $history  = application_history($id);
-$payments = payments_for_application($id);
+$reviewer = payment_reviewer($app['verified_by']);
 $statuses = [];
 foreach (APPLICATION_STATUSES as $s) {
     $statuses[$s] = t('status.' . $s);
@@ -219,59 +219,43 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
 
             <section class="card"><div class="card-body">
                 <h2 class="section-title"><?= icon('bank-alt', 'mr-2') ?><?= te('action.payment_title') ?></h2>
-                <p class="mb-3 text-sm"><?= te('action.fee') ?>: <strong><?= e(money($app['fee_amount'])) ?></strong></p>
-                <?php if (!$payments): ?>
-                    <p class="text-sm text-slate-500"><?= te('action.no_payment') ?></p>
+                <?php
+                $rows = [
+                    'action.fee'    => money($app['fee_paid']),
+                    'field.status'  => t('payment_record.' . $app['payment_status']),
+                ];
+                if ($app['receipt_no'] !== null) {
+                    $rows['action.receipt_no'] = $app['receipt_no'];
+                }
+                if ($reviewer !== null) {
+                    $rows['action.reviewed_by'] = $reviewer . ', ' . format_date($app['verified_at'], true);
+                }
+                if ((string)$app['payment_note'] !== '') {
+                    $rows['field.note'] = $app['payment_note'];
+                }
+                $definitions($rows);
+                ?>
+                <?php if ((string)$app['doc_payment_path'] !== ''): ?>
+                    <a class="mt-3 inline-block text-sm text-brand-700 hover:underline" href="<?= e($fileUrl('payment')) ?>" target="_blank" rel="noopener"><?= icon('eye', 'mr-1') ?><?= te('action.view_receipt') ?></a>
                 <?php endif; ?>
-                <?php foreach ($payments as $p): ?>
-                    <div class="mb-3 rounded-md border border-slate-200 p-3 text-sm">
+                <?php if ($app['payment_status'] !== 'verified'): ?>
+                    <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.verify_confirm') ?>" class="mt-3">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="verify">
+                        <button type="submit" class="btn-primary w-full"><?= icon('check-circled') ?><?= te('action.verify') ?></button>
+                    </form>
+                <?php endif; ?>
+                <?php if ($app['payment_status'] === 'submitted'): ?>
+                    <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.reject_confirm') ?>" class="mt-3 space-y-2 border-t border-slate-200 pt-3">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="reject">
                         <?php
-                        $rows = [
-                            'field.method'         => t('method.' . $p['method'], [], $p['method']),
-                            'field.status'         => t('payment_record.' . $p['status']),
-                        ];
-                        // Only older records have these; a bank receipt upload does not collect them.
-                        foreach (['transaction_id' => $p['transaction_id'], 'sender_number' => $p['sender_number'], 'paid_on' => format_date($p['paid_on'])] as $field => $value) {
-                            if ((string)$value !== '') {
-                                $rows['field.' . $field] = $value;
-                            }
-                        }
-                        if ($p['receipt_no'] !== null) {
-                            $rows['action.receipt_no'] = $p['receipt_no'];
-                        }
-                        if ($p['reviewer'] !== null) {
-                            $rows['action.reviewed_by'] = $p['reviewer'] . ', ' . format_date($p['verified_at'], true);
-                        }
-                        if ((string)$p['note'] !== '') {
-                            $rows['field.note'] = $p['note'];
-                        }
-                        $definitions($rows);
+                        form_ctx(['note' => '']);
+                        form_input('note', t('field.note'), ['attrs' => ['maxlength' => 255, 'required' => 'required']]);
                         ?>
-                        <?php if ((string)$p['proof_path'] !== ''): ?>
-                            <a class="mt-3 inline-block text-brand-700 hover:underline" href="<?= e($fileUrl('payment')) ?>" target="_blank" rel="noopener"><?= icon('eye', 'mr-1') ?><?= te('action.view_receipt') ?></a>
-                        <?php endif; ?>
-                        <?php if ($p['status'] === 'submitted' || ($p['status'] === 'rejected' && $app['payment_status'] === 'unpaid')): ?>
-                            <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.verify_confirm') ?>" class="mt-3">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="verify">
-                                <input type="hidden" name="payment_id" value="<?= e($p['id']) ?>">
-                                <button type="submit" class="btn-primary w-full"><?= icon('check-circled') ?><?= te('action.verify') ?></button>
-                            </form>
-                            <?php if ($p['status'] === 'submitted'): ?>
-                            <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.reject_confirm') ?>" class="mt-3 space-y-2 border-t border-slate-200 pt-3">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="action" value="reject">
-                                <input type="hidden" name="payment_id" value="<?= e($p['id']) ?>">
-                                <?php
-                                form_ctx(['note' => '']);
-                                form_input('note', t('field.note'), ['attrs' => ['maxlength' => 255, 'required' => 'required']]);
-                                ?>
-                                <button type="submit" class="btn-danger w-full"><?= icon('close-circled') ?><?= te('action.reject') ?></button>
-                            </form>
-                            <?php endif; ?>
-                        <?php endif; ?>
-                    </div>
-                <?php endforeach; ?>
+                        <button type="submit" class="btn-danger w-full"><?= icon('close-circled') ?><?= te('action.reject') ?></button>
+                    </form>
+                <?php endif; ?>
             </div></section>
 
             <section class="card"><div class="card-body">

@@ -4,6 +4,7 @@ declare(strict_types=1);
 const PANEL = 'admin';
 require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
+require_once APP_PATH . '/models/payment.php';
 
 require_admin();
 $stats       = application_stats();
@@ -20,16 +21,19 @@ $tiles = [
     [t('status.rejected'), $stats['status']['rejected'], ['status' => 'rejected'], 'close-circled', 'bg-accent-100 text-accent-700'],
     [t('status.waitlisted'), $stats['status']['waitlisted'], ['status' => 'waitlisted'], 'listing-box', 'bg-slate-100 text-slate-700'],
     [t('dashboard.to_verify'), $stats['payment']['submitted'], ['payment_status' => 'submitted'], 'bank-alt', 'bg-amber-100 text-amber-800'],
-    [t('dashboard.paid'), $stats['payment']['verified'], ['payment_status' => 'verified'], 'money-bag', 'bg-brand-100 text-brand-800'],
+    [t('dashboard.collected_today'), money(collection_total(date('Y-m-d'), date('Y-m-d'))['total']), ['report' => date('Y-m-d')], 'money-bag', 'bg-brand-100 text-brand-800'],
 ];
 $listUrl = static fn(array $q): string => url('admin/applications.php' . ($q ? '?' . http_build_query($q) : ''));
+$tileUrl = static fn(array $q): string => isset($q['report'])
+    ? url('admin/report.php?from=' . $q['report'] . '&to=' . $q['report'])
+    : $listUrl($q);
 
 render('layout/admin_header', ['title' => t('nav.dashboard'), 'active' => 'dashboard']);
 ?>
 <div class="space-y-6">
     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
         <?php foreach ($tiles as [$label, $value, $query, $iconName, $colour]): ?>
-            <a href="<?= e($listUrl($query)) ?>" class="card block transition-colors hover:border-brand-500">
+            <a href="<?= e($tileUrl($query)) ?>" class="card block transition-colors hover:border-brand-500">
                 <span class="flex items-center justify-between gap-3 p-4">
                     <span class="block">
                         <span class="block text-xs text-slate-500"><?= e($label) ?></span>

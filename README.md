@@ -47,3 +47,5 @@ php -S localhost:8099 router.php     # then, in another terminal:
 php tests/authz.php                  # authorization / CSRF / lockout / header checks (needs 2+ demo applicants)
 ```
 Database created before Phase 7: run `php database/migrations/004_register_throttle.php`.
+
+Database that still has a `payments` table: back it up, then run `php database/migrations/005_fee_on_application.php`.

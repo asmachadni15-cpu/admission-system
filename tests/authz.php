@@ -88,7 +88,7 @@ try {
         $r = http($base, $jar('anon'), 'GET', '/' . $p);
         check("/$p redirects to student login", $r['code'] === 302 && str_contains($r['location'], 'student/login.php'), "{$r['code']} {$r['location']}");
     }
-    foreach (['index.php', 'applications.php', 'application.php?id=' . $A['id'], 'file.php?id=' . $A['id'] . '&type=photo', 'export.php',
+    foreach (['index.php', 'applications.php', 'application.php?id=' . $A['id'], 'file.php?id=' . $A['id'] . '&type=photo', 'export.php', 'report.php',
               'print-form.php?id=' . $A['id'], 'settings.php', 'admins.php', 'master.php', 'sessions.php', 'activity.php', 'password.php'] as $p) {
         $r = http($base, $jar('anon'), 'GET', '/admin/' . $p);
         check("/admin/$p redirects to admin login", $r['code'] === 302 && str_contains($r['location'], 'admin/login.php'), "{$r['code']} {$r['location']}");
@@ -149,7 +149,7 @@ try {
     $js = $jar('staff');
     $r = login($base, $js, '/admin/login.php', ['username' => 'authz_staff', 'password' => 'StaffPass#123']);
     check('staff can log in', $r['code'] === 302 && !str_contains($r['location'], 'login.php'), "{$r['code']} {$r['location']}");
-    foreach (['index.php', 'applications.php', 'application.php?id=' . $A['id']] as $p) {
+    foreach (['index.php', 'applications.php', 'application.php?id=' . $A['id'], 'report.php'] as $p) {
         check("staff can open /admin/$p", http($base, $js, 'GET', '/admin/' . $p)['code'] === 200);
     }
     foreach (['settings.php', 'admins.php', 'master.php', 'sessions.php', 'activity.php'] as $p) {

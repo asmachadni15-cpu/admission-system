@@ -57,6 +57,7 @@ Single multi-section form, Bangla labels, client + server validation.
 - ☐ Application detail: full data, photo, status history; **change status** with remark; verify/record payment; edit data; delete (soft).
 - ☐ Generate/print admission form & money receipt on behalf of a student.
 - ☐ Export filtered list to **CSV**.
+- ☐ **Financial report**: fee collected per day (verified and still to verify) for a date range, the payments of a day, print and CSV.
 - ☐ **Settings / master data**: departments (name bn/en, seats, active), shifts, boards, fee amount, admission session (year, open/close dates), instructions text, institute info.
 - ☐ **Admin users**: create/disable admins, reset password; roles `super_admin`, `staff` .
 - ☐ Activity log (who changed what status/payment, when).
@@ -73,7 +74,7 @@ Single multi-section form, Bangla labels, client + server validation.
 - Audit trail for status/payment changes.
 
 ## 8. Database (draft tables)
-`admins`, `departments`, `shifts`, `boards`, `admission_sessions`, `applications` (personal + SSC + dept/shift + status + credentials), `application_status_history`, `payments`, `receipts`, `settings`, `login_attempts`, `activity_logs`.
+`admins`, `departments`, `shifts`, `boards`, `admission_sessions`, `applications` (personal + SSC + dept/shift + status + credentials), `application_status_history`,  `settings`, `login_attempts`, `activity_logs`.
 
 ## 9. Delivery phases — progress checklist
 Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
@@ -114,7 +115,7 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Student login page (year + roll + key), logout, lockout message
 - [x] Dashboard: summary card, photo, admission status badge, own uploaded documents
 - [x] Status timeline (history + admin remarks)
-- [x] Payment: the bank receipt uploaded on the admission form creates the payment record (`payments.proof_path`, migrations 002 and 003); rejection notice on the dashboard
+- [x] Payment: the bank receipt uploaded on the admission form records the fee on the application (`applications.fee_paid`, migration 005); rejection notice on the dashboard
 - [x] Edit application while status is Pending: mobile, email, addresses; department + shift only while admission is open
 - [x] Links to print pages with availability rules (form: any logged-in student; receipt: verified payment only). The pages are placeholders until Phase 5.
 - [ ] Deferred: student "change security key" (listed in section 4, to be decided)
@@ -125,7 +126,8 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Applications list: search, filters (incl. date range), pagination
 - [x] Application detail: all data + photo + the 3 uploaded documents (open in new tab) + history
 - [x] Change status with remark (writes history + activity log)
-- [x] Verify / reject payment (creates receipt on verify; rejection needs a reason)
+- [x] Verify / reject payment (issues the receipt number on verify; rejection needs a reason)
+- [x] Financial report: daily collection, date range, print, CSV (`/admin/report.php`)
 - [x] Regenerate student security key (shown once to admin; ends the student's open sessions)
 - [ ] Not in any phase yet (listed in section 5): edit applicant data, soft delete, record a payment on a student's behalf, undo a verification
 

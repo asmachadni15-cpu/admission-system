@@ -13,7 +13,6 @@ if ($app === null) {
     http_error(404);
 }
 $history = application_history($id);
-$payment = payment_latest($id);
 $receipt = receipt_for_application($id);
 
 $summary = [
@@ -97,10 +96,10 @@ render('layout/site_header', ['title' => t('nav.dashboard')]);
             <section class="card">
                 <div class="card-body">
                     <h2 class="section-title"><?= icon('download', 'mr-2') ?><?= te('dashboard.downloads') ?></h2>
-                    <?php if ($payment && $payment['status'] === 'rejected' && $app['payment_status'] === 'unpaid'): ?>
+                    <?php if ($app['payment_status'] === 'rejected'): ?>
                         <div class="alert-error mb-3">
                             <p><?= te('payment.rejected_notice') ?></p>
-                            <?php if ((string)$payment['note'] !== ''): ?><p class="mt-1 font-medium"><?= e($payment['note']) ?></p><?php endif; ?>
+                            <?php if ((string)$app['payment_note'] !== ''): ?><p class="mt-1 font-medium"><?= e($app['payment_note']) ?></p><?php endif; ?>
                         </div>
                     <?php endif; ?>
                     <a href="<?= e(url('student/print-form.php')) ?>" class="btn-secondary w-full"><?= icon('file-document') ?><?= te('print.form') ?></a>

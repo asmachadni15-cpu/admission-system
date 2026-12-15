@@ -94,7 +94,13 @@ CREATE TABLE IF NOT EXISTS applications (
     key_issued_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     status            ENUM('pending','under_review','approved','rejected','waitlisted') NOT NULL DEFAULT 'pending',
-    payment_status    ENUM('unpaid','submitted','verified') NOT NULL DEFAULT 'unpaid',
+    -- Admission fee, deposited in the bank. Recorded on submission; the bank receipt image is doc_payment_path.
+    fee_paid          DECIMAL(10,2) NOT NULL DEFAULT 0,
+    payment_status    ENUM('submitted','verified','rejected') NOT NULL DEFAULT 'submitted',
+    payment_note      VARCHAR(255) NULL,   -- rejection reason, shown to the student
+    verified_by       BIGINT UNSIGNED NULL,
+    verified_at       DATETIME NULL,
+    receipt_no        VARCHAR(30) NULL,    -- money receipt, issued on verification
     admin_remark      VARCHAR(500) NULL,
 
     deleted_at        DATETIME NULL,
@@ -102,11 +108,14 @@ CREATE TABLE IF NOT EXISTS applications (
     updated_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
     UNIQUE KEY uq_applications_no (application_no),
+    UNIQUE KEY uq_applications_receipt (receipt_no),
     UNIQUE KEY uq_applications_ssc (session_id, ssc_year, ssc_roll),
     KEY idx_applications_login (ssc_year, ssc_roll),
     KEY idx_applications_status (status),
     KEY idx_applications_dept_shift (department_id, shift_id),
     KEY idx_applications_mobile (mobile_no),
+    KEY idx_applications_created (created_at),
+    CONSTRAINT fk_app_verifier FOREIGN KEY (verified_by) REFERENCES admins(id),
     CONSTRAINT fk_app_session FOREIGN KEY (session_id)   REFERENCES admission_sessions(id),
     CONSTRAINT fk_app_board   FOREIGN KEY (ssc_board_id) REFERENCES boards(id),
     CONSTRAINT fk_app_dept    FOREIGN KEY (department_id) REFERENCES departments(id),
@@ -124,42 +133,6 @@ CREATE TABLE IF NOT EXISTS application_status_history (
     KEY idx_ash_app (application_id),
     CONSTRAINT fk_ash_app   FOREIGN KEY (application_id) REFERENCES applications(id),
     CONSTRAINT fk_ash_admin FOREIGN KEY (admin_id) REFERENCES admins(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS payments (
-    id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    application_id BIGINT UNSIGNED NOT NULL,
-    method         VARCHAR(30) NOT NULL,
-    transaction_id VARCHAR(60) NULL,
-    sender_number  VARCHAR(20) NULL,
-    amount         DECIMAL(10,2) NOT NULL,
-    paid_on        DATE NULL,
-    proof_path     VARCHAR(255) NULL,   -- bank payment receipt (copied from the application)
-    status         ENUM('submitted','verified','rejected') NOT NULL DEFAULT 'submitted',
-    note           VARCHAR(255) NULL,
-    verified_by    BIGINT UNSIGNED NULL,
-    verified_at    DATETIME NULL,
-    created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_payments_txn (method, transaction_id),
-    KEY idx_payments_app (application_id),
-    CONSTRAINT fk_pay_app   FOREIGN KEY (application_id) REFERENCES applications(id),
-    CONSTRAINT fk_pay_admin FOREIGN KEY (verified_by) REFERENCES admins(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS receipts (
-    id             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    receipt_no     VARCHAR(30) NOT NULL,
-    payment_id     BIGINT UNSIGNED NOT NULL,
-    application_id BIGINT UNSIGNED NOT NULL,
-    amount         DECIMAL(10,2) NOT NULL,
-    issued_by      BIGINT UNSIGNED NULL,
-    issued_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_receipts_no (receipt_no),
-    UNIQUE KEY uq_receipts_payment (payment_id),
-    CONSTRAINT fk_rcp_payment FOREIGN KEY (payment_id) REFERENCES payments(id),
-    CONSTRAINT fk_rcp_app     FOREIGN KEY (application_id) REFERENCES applications(id),
-    CONSTRAINT fk_rcp_admin   FOREIGN KEY (issued_by) REFERENCES admins(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS settings (

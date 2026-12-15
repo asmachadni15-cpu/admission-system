@@ -39,7 +39,7 @@ return [
     'status.approved'     => 'ভর্তি নিশ্চিত',
     'status.rejected'     => 'বাতিল',
     'status.waitlisted'   => 'অপেক্ষমাণ তালিকা',
-    'payment.unpaid'      => 'অপরিশোধিত',
+    'payment.rejected'      => 'গ্রহণ করা হয়নি',
     'payment.submitted'   => 'যাচাইয়ের অপেক্ষায়',
     'payment.verified'    => 'পরিশোধিত',
 
@@ -166,12 +166,7 @@ return [
     'payment.amount'          => 'টাকার পরিমাণ',
     'payment.rejected_notice' => 'আপনার ব্যাংক পেমেন্ট রসিদ গ্রহণ করা হয়নি। রসিদের মূল কপি নিয়ে ইনস্টিটিউট অফিসে যোগাযোগ করুন।',
     'field.method'         => 'পেমেন্ট মাধ্যম',
-    'field.transaction_id' => 'ট্রানজেকশন আইডি',
-    'field.sender_number'  => 'যে নম্বর থেকে টাকা পাঠানো হয়েছে',
     'field.paid_on'        => 'পেমেন্টের তারিখ',
-    'method.bkash'  => 'বিকাশ',
-    'method.nagad'  => 'নগদ',
-    'method.rocket' => 'রকেট',
     'method.bank'   => 'ব্যাংক',
 
     // Edit application

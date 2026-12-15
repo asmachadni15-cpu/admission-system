@@ -2,99 +2,110 @@
 declare(strict_types=1);
 
 /**
- * Payments and receipts. The only method is a bank deposit: the applicant uploads the bank receipt on the
- * admission form (see create_application()), and an admin verifies it.
+ * Admission fee. The applicant deposits it in the bank and uploads the bank receipt on the admission form.
+ * The fee is recorded on the application at that moment (applications.fee_paid); an admin then verifies the
+ * receipt image, which issues the money receipt. Rejected payments are not counted as collected.
  */
 
-/** Most recently touched payment of an application, or null. */
-function payment_latest(int $applicationId): ?array
-{
-    return db_row(
-        'SELECT * FROM payments WHERE application_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1',
-        [$applicationId]
-    );
-}
-
-/** Receipt of a verified payment, or null. */
+/** Money receipt data of a verified application, or null. */
 function receipt_for_application(int $applicationId): ?array
 {
     return db_row(
-        "SELECT r.*, p.method, p.transaction_id, p.paid_on, a.full_name AS collected_by
-           FROM receipts r
-           JOIN payments p ON p.id = r.payment_id
-           LEFT JOIN admins a ON a.id = r.issued_by
-          WHERE r.application_id = ? AND p.status = 'verified' ORDER BY r.id DESC LIMIT 1",
+        "SELECT a.receipt_no, a.fee_paid AS amount, a.created_at AS paid_on, a.verified_at AS issued_at,
+                x.full_name AS collected_by
+           FROM applications a LEFT JOIN admins x ON x.id = a.verified_by
+          WHERE a.id = ? AND a.deleted_at IS NULL AND a.payment_status = 'verified'",
         [$applicationId]
     );
 }
 
-/* ======================================================================
- * Admin: verify / reject
- * ==================================================================== */
-
-/** All payment records of an application with receipt number and reviewer, newest first. */
-function payments_for_application(int $applicationId): array
+/** Name of the admin who verified or rejected the payment, or null. */
+function payment_reviewer(int|string|null $adminId): ?string
 {
-    return db_all(
-        'SELECT p.*, r.receipt_no, a.full_name AS reviewer
-           FROM payments p
-           LEFT JOIN receipts r ON r.payment_id = p.id
-           LEFT JOIN admins a ON a.id = p.verified_by
-          WHERE p.application_id = ?
-          ORDER BY p.updated_at DESC, p.id DESC',
-        [$applicationId]
-    );
+    return $adminId === null ? null : db_value('SELECT full_name FROM admins WHERE id = ?', [(int)$adminId]);
 }
 
 /**
- * Verify or reject a payment. Verifying issues the money receipt; rejecting puts the application back to
- * "unpaid" (the note is shown to the student). A rejected payment can still be verified later, e.g. after
- * the student brings the bank receipt to the office.
+ * Verify or reject the payment of an application. Verifying issues the money receipt number; a rejection note is
+ * shown to the student. A rejected payment can still be verified later, e.g. after a visit to the office.
  * @return bool false when the payment cannot (or can no longer) be reviewed this way
  */
-function review_payment(int $applicationId, int $paymentId, bool $verify, string $note, int $adminId): bool
+function review_payment(int $applicationId, bool $verify, string $note, int $adminId): bool
 {
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        // Lock the application first so two reviews cannot both issue a receipt.
+        // Lock the row so two reviews cannot both succeed.
         $app = db_row(
-            'SELECT a.id, a.payment_status, x.session_year FROM applications a JOIN admission_sessions x ON x.id = a.session_id
+            'SELECT a.payment_status, x.session_year FROM applications a JOIN admission_sessions x ON x.id = a.session_id
               WHERE a.id = ? AND a.deleted_at IS NULL FOR UPDATE',
             [$applicationId]
         );
-        $payment = db_row(
-            'SELECT id, amount, status FROM payments WHERE id = ? AND application_id = ? FOR UPDATE',
-            [$paymentId, $applicationId]
-        );
         $allowed = $verify ? ['submitted', 'rejected'] : ['submitted'];
-        if (!$app || !$payment || $app['payment_status'] === 'verified' || !in_array($payment['status'], $allowed, true)) {
+        if (!$app || !in_array($app['payment_status'], $allowed, true)) {
             $pdo->rollBack();
             return false;
         }
+        // Seven digits, so a new number never repeats one of the older six-digit receipts.
+        $receiptNo = $verify ? sprintf('RCPT-%d-%07d', (int)$app['session_year'], $applicationId) : null;
         db_query(
-            'UPDATE payments SET status = ?, note = ?, verified_by = ?, verified_at = NOW() WHERE id = ?',
-            [$verify ? 'verified' : 'rejected', $note !== '' ? $note : null, $adminId, $paymentId]
+            'UPDATE applications SET payment_status = ?, payment_note = ?, verified_by = ?, verified_at = NOW(), receipt_no = ?
+              WHERE id = ?',
+            [$verify ? 'verified' : 'rejected', $note !== '' ? $note : null, $adminId, $receiptNo, $applicationId]
         );
-        db_query('UPDATE applications SET payment_status = ? WHERE id = ?', [$verify ? 'verified' : 'unpaid', $applicationId]);
-
-        $details = 'payment #' . $paymentId;
-        if ($verify) {
-            // Number is derived from the row id, so insert with a unique placeholder first.
-            db_query(
-                'INSERT INTO receipts (receipt_no, payment_id, application_id, amount, issued_by) VALUES (?, ?, ?, ?, ?)',
-                [bin2hex(random_bytes(12)), $paymentId, $applicationId, $payment['amount'], $adminId]
-            );
-            $receiptId = (int)$pdo->lastInsertId();
-            $no = sprintf('RCPT-%d-%06d', (int)$app['session_year'], $receiptId);
-            db_query('UPDATE receipts SET receipt_no = ? WHERE id = ?', [$no, $receiptId]);
-            $details .= ', ' . $no;
-        }
-        log_activity($verify ? 'payment.verified' : 'payment.rejected', 'application', $applicationId, $details);
+        log_activity($verify ? 'payment.verified' : 'payment.rejected', 'application', $applicationId, (string)$receiptNo);
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
         throw $e;
     }
     return true;
+}
+
+/* ======================================================================
+ * Financial report. $from and $to are inclusive dates (Y-m-d); money counts on the day it was submitted.
+ * ==================================================================== */
+
+/** Shared columns and period condition of the collection queries. */
+const COLLECTION_SUMS = "COUNT(*) AS n, COALESCE(SUM(fee_paid), 0) AS total,
+    COALESCE(SUM(CASE WHEN payment_status = 'verified' THEN fee_paid ELSE 0 END), 0) AS verified,
+    COALESCE(SUM(CASE WHEN payment_status = 'submitted' THEN fee_paid ELSE 0 END), 0) AS pending";
+const COLLECTION_WHERE = "payment_status <> 'rejected' AND created_at >= ? AND created_at < ?";
+
+/** @return array{0: string, 1: string} bound values for COLLECTION_WHERE */
+function collection_range(string $from, string $to): array
+{
+    return [$from . ' 00:00:00', date('Y-m-d', strtotime($to . ' +1 day')) . ' 00:00:00'];
+}
+
+/** @return array{n: int, total: string, verified: string, pending: string} */
+function collection_total(string $from, string $to): array
+{
+    return db_row(
+        'SELECT ' . COLLECTION_SUMS . ' FROM applications WHERE ' . COLLECTION_WHERE,
+        collection_range($from, $to)
+    );
+}
+
+/** One row per day that had collections (day, n, total, verified, pending), newest first. */
+function collection_by_day(string $from, string $to): array
+{
+    return db_all(
+        'SELECT DATE(created_at) AS day, ' . COLLECTION_SUMS . ' FROM applications
+          WHERE ' . COLLECTION_WHERE . ' GROUP BY DATE(created_at) ORDER BY day DESC',
+        collection_range($from, $to)
+    );
+}
+
+/** Every counted payment in the period, oldest first. */
+function collection_payments(string $from, string $to): array
+{
+    return db_all(
+        "SELECT a.id, a.application_no, a.name_en, a.ssc_roll, a.ssc_year, a.fee_paid, a.payment_status, a.receipt_no,
+                a.created_at, d.name_en AS department_en
+           FROM applications a JOIN departments d ON d.id = a.department_id
+          WHERE a.payment_status <> 'rejected' AND a.created_at >= ? AND a.created_at < ?
+          ORDER BY a.created_at, a.id",
+        collection_range($from, $to)
+    );
 }

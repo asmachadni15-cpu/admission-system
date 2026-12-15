@@ -14,6 +14,10 @@ $pdo = new PDO(
     $cfg['user'], $cfg['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
 
+if (!$pdo->query("SHOW TABLES LIKE 'payments'")->fetch()) {
+    exit("Not needed: the payments table was removed by migration 005.\n");
+}
+
 $q = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
 $q->execute(['payments', 'proof_path']);
 if ((int)$q->fetchColumn() === 0) {

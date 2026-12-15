@@ -26,7 +26,7 @@ function demo_remove(): int
                       FROM applications WHERE mobile_no LIKE ?', [DEMO_MOBILE_PREFIX . '%']);
     $pdo->beginTransaction();
     foreach ($rows as $r) {
-        foreach (['receipts', 'payments', 'application_status_history'] as $t) {
+        foreach (['application_status_history'] as $t) {
             db_query("DELETE FROM $t WHERE application_id = ?", [$r['id']]);
         }
         db_query("DELETE FROM activity_logs WHERE entity = 'application' AND entity_id = ?", [$r['id']]);

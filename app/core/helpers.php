@@ -210,8 +210,8 @@ function status_badge(string $status): string
 
 function payment_badge(string $status): string
 {
-    $class = ['unpaid' => 'badge-red', 'submitted' => 'badge-amber', 'verified' => 'badge-green'][$status] ?? 'badge-gray';
-    $name = ['unpaid' => 'warning-alt', 'submitted' => 'sand-clock', 'verified' => 'check-circled'][$status] ?? 'info-circle';
+    $class = ['rejected' => 'badge-red', 'submitted' => 'badge-amber', 'verified' => 'badge-green'][$status] ?? 'badge-gray';
+    $name = ['rejected' => 'close-circled', 'submitted' => 'sand-clock', 'verified' => 'check-circled'][$status] ?? 'info-circle';
     return '<span class="' . $class . '">' . icon($name, 'mr-1') . te('payment.' . $status) . '</span>';
 }
 

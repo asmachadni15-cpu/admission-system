@@ -11,6 +11,7 @@ $active = $active ?? '';
 $menu = [
     'dashboard'    => ['label' => t('nav.dashboard'), 'icon' => 'dashboard-web', 'href' => 'admin/'],
     'applications' => ['label' => t('nav.applications'), 'icon' => 'files-stack', 'href' => 'admin/applications.php'],
+    'report'       => ['label' => t('nav.report'), 'icon' => 'chart-bar-graph', 'href' => 'admin/report.php'],
 ];
 if ($admin['role'] === 'super_admin') {
     $menu += [

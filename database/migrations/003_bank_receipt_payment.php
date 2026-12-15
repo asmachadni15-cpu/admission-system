@@ -16,6 +16,10 @@ $pdo = new PDO(
     $cfg['user'], $cfg['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
 
+if (!$pdo->query("SHOW TABLES LIKE 'payments'")->fetch()) {
+    exit("Not needed: the payments table was removed by migration 005.\n");
+}
+
 $pdo->exec('ALTER TABLE payments MODIFY transaction_id VARCHAR(60) NULL, MODIFY paid_on DATE NULL');
 echo "transaction_id and paid_on are optional\n";
 
