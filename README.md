@@ -49,3 +49,5 @@ php tests/authz.php                  # authorization / CSRF / lockout / header c
 Database created before Phase 7: run `php database/migrations/004_register_throttle.php`.
 
 Database that still has a `payments` table: back it up, then run `php database/migrations/005_fee_on_application.php`.
+
+Database created before the admin roles (Admin, Accounts, Admission, Read only): run `php database/migrations/006_admin_roles.php`. Existing staff accounts become Admission; review them under Admin Users.

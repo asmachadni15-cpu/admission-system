@@ -233,8 +233,15 @@ return [
     'master.name_en'   => 'Name (English)',
     'master.name_bn'   => 'Name (Bangla)',
 
-    'role.staff'       => 'Staff',
-    'role.super_admin' => 'Super admin',
+    'role.admin'       => 'Admin',
+    'role.accounts'    => 'Accounts',
+    'role.admission'   => 'Admission',
+    'role.readonly'    => 'Read only',
+    'role_help.admin'     => 'Everything: also settings, sessions and fee, master data, admin users and the activity log.',
+    'role_help.admission' => 'Verify or reject fees, change application status (approve, reject, waitlist), issue new security keys, export applicants.',
+    'role_help.accounts'  => 'Verify or reject fees only. Can also view applications and the financial report.',
+    'role_help.readonly'  => 'View applications, documents and the financial report. Cannot change anything.',
+    'admins.roles_title'  => 'What each role can do',
 
     'settings.institute'    => 'Institute information',
     'settings.institute_help' => 'Shown on the public site footer and on printed documents.',

@@ -6,7 +6,7 @@ const PANEL = 'admin';
 require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
 
-require_admin();
+require_admin('applications.export');
 $filters = application_filters($_GET);
 $rows    = application_export($filters);
 

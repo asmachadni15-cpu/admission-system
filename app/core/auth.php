@@ -229,15 +229,38 @@ function current_admin(): ?array
     return $cache[$id];
 }
 
-/** @param string|null $role require this role (e.g. 'super_admin'); null = any admin */
-function require_admin(?string $role = null): array
+/**
+ * What each admin role may do, besides what every role can: sign in, view applications, documents, printable
+ * forms and receipts, and the financial report, and change their own password.
+ *   manage              settings, sessions and fee, master data, admin users, activity log
+ *   status.change       approve / reject / waitlist an application
+ *   payments.review     verify or reject the bank receipt of the admission fee
+ *   keys.regenerate     issue a new student security key
+ *   applications.export CSV export of applicants
+ */
+const ADMIN_PERMISSIONS = [
+    'admin'     => ['manage', 'status.change', 'payments.review', 'keys.regenerate', 'applications.export'],
+    'admission' => ['status.change', 'payments.review', 'keys.regenerate', 'applications.export'],
+    'accounts'  => ['payments.review'],
+    'readonly'  => [],
+];
+
+/** Whether an admin role (default: the signed-in admin) has a permission from ADMIN_PERMISSIONS. */
+function admin_can(string $permission, ?array $admin = null): bool
+{
+    $admin ??= current_admin();
+    return $admin !== null && in_array($permission, ADMIN_PERMISSIONS[$admin['role']] ?? [], true);
+}
+
+/** @param string|null $permission require this permission (see ADMIN_PERMISSIONS); null = any admin */
+function require_admin(?string $permission = null): array
 {
     $a = current_admin();
     if ($a === null) {
         flash('info', t('auth.login_required'));
         redirect('admin/login.php');
     }
-    if ($role !== null && $a['role'] !== $role) {
+    if ($permission !== null && !admin_can($permission, $a)) {
         http_error(403);
     }
     return $a;

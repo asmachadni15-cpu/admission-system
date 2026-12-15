@@ -7,7 +7,7 @@ Status legend: ☐ planned. Items marked  are assumptions awaiting confirmation 
 |---|---|---|
 | Visitor | Bangla | none |
 | Student | Bangla | SSC **Passing Year** + SSC **Roll No** + **Security Key** |
-| Admin | English | **Username** + **Password** (hashed) |
+| Admin users (Admin, Admission, Accounts, Read only) | English | **Username** + **Password** (hashed) |
 
 ## 2. Public site (Bangla)
 - ☐ Home page: institute name/logo, short intro, **admission instructions** (eligibility, required documents, fee, dates, steps), buttons **ভর্তি হোন (Admission)** and **লগইন (Login)**.
@@ -59,7 +59,7 @@ Single multi-section form, Bangla labels, client + server validation.
 - ☐ Export filtered list to **CSV**.
 - ☐ **Financial report**: fee collected per day (verified and still to verify) for a date range, the payments of a day, print and CSV.
 - ☐ **Settings / master data**: departments (name bn/en, seats, active), shifts, boards, fee amount, admission session (year, open/close dates), instructions text, institute info.
-- ☐ **Admin users**: create/disable admins, reset password; roles `super_admin`, `staff` .
+- ☐ **Admin users**: create/disable admins, reset password; roles `admin`, `accounts`, `admission`, `readonly` (see `ADMIN_PERMISSIONS` in `app/core/auth.php`).
 - ☐ Activity log (who changed what status/payment, when).
 
 ## 6. Documents (printable)
@@ -143,7 +143,7 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 - [x] Shifts and boards management
 - [x] Admission session + fee + open/close dates (one active session)
 - [x] Instructions text and institute info editor (also shown in the public footer and on printed documents)
-- [x] Admin users (create, disable, reset password, roles). Super admin: settings, master data, users, activity log. Staff: applications, payments, keys, export
+- [x] Admin users (create, disable, reset password, roles). Roles: Admin (everything incl. settings, master data, users, activity log), Admission (verify fees, change status, keys, export), Accounts (verify fees only), Read only (view applications and the report)
 - [x] CSV export of filtered applications (UTF-8 for Excel, formula-injection safe, logged)
 - [x] Activity log viewer
 

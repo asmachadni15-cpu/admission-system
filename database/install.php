@@ -80,7 +80,7 @@ if ((int)$exists->fetchColumn() === 0) {
     $ins = $pdo->prepare(
         'INSERT INTO admins (username, full_name, password_hash, role) VALUES (?, ?, ?, ?)'
     );
-    $ins->execute([$adminUser, 'Administrator', password_hash($adminPass, PASSWORD_DEFAULT), 'super_admin']);
+    $ins->execute([$adminUser, 'Administrator', password_hash($adminPass, PASSWORD_DEFAULT), 'admin']);
     echo "Admin created: username=$adminUser" . ($generated ? " password=$adminPass" : '') . "\n";
     if ($generated) {
         echo "Save this password now; it is stored hashed and cannot be shown again.\n";

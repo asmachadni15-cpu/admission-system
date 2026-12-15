@@ -13,7 +13,7 @@ $menu = [
     'applications' => ['label' => t('nav.applications'), 'icon' => 'files-stack', 'href' => 'admin/applications.php'],
     'report'       => ['label' => t('nav.report'), 'icon' => 'chart-bar-graph', 'href' => 'admin/report.php'],
 ];
-if ($admin['role'] === 'super_admin') {
+if (admin_can('manage', $admin)) {
     $menu += [
         'settings'    => ['label' => t('nav.settings'), 'icon' => 'settings', 'href' => 'admin/settings.php'],
         'sessions'    => ['label' => t('nav.sessions'), 'icon' => 'calendar', 'href' => 'admin/sessions.php'],
@@ -67,7 +67,7 @@ $menu['password'] = ['label' => t('nav.password'), 'icon' => 'key', 'href' => 'a
             <h1 class="text-lg font-semibold text-ink-700"><?= e($title) ?></h1>
         </div>
         <div class="flex items-center gap-3 text-sm">
-            <span class="hidden text-slate-600 sm:inline"><?= icon('user-alt-7', 'mr-1') ?><?= e($admin['full_name']) ?> <span class="text-slate-400">(<?= e($admin['username']) ?>)</span></span>
+            <span class="hidden text-slate-600 sm:inline"><?= icon('user-alt-7', 'mr-1') ?><?= e($admin['full_name']) ?> <span class="text-slate-400">(<?= e($admin['username']) ?>)</span> <span class="badge-gray ml-1"><?= te('role.' . $admin['role']) ?></span></span>
             <form method="post" action="<?= e(url('admin/logout.php')) ?>">
                 <?= csrf_field() ?>
                 <button type="submit" class="btn-secondary"><?= icon('logout') ?><?= te('nav.logout') ?></button>

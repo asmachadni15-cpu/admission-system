@@ -6,7 +6,7 @@ const PANEL = 'admin';
 require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admin.php';
 
-require_admin('super_admin');
+require_admin('manage');
 
 $who    = is_string($_GET['who'] ?? null) ? $_GET['who'] : '';
 $action = is_string($_GET['what'] ?? null) ? $_GET['what'] : '';

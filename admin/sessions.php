@@ -6,7 +6,7 @@ const PANEL = 'admin';
 require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/master.php';
 
-require_admin('super_admin');
+require_admin('manage');
 
 $sessions = session_all();
 $byId     = array_column($sessions, null, 'id');

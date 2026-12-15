@@ -1,16 +1,16 @@
 <?php
 declare(strict_types=1);
 
-// Admin accounts: create, edit, disable, reset password. Super admins only.
+// Admin accounts: create, edit, disable, reset password. Admin role only.
 const PANEL = 'admin';
 require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admin.php';
 
-$admin   = require_admin('super_admin');
+$admin   = require_admin('manage');
 $me      = (int)$admin['id'];
 $editId  = (int)filter_input(INPUT_GET, 'edit', FILTER_VALIDATE_INT);
 $editing = $editId > 0 ? admin_find($editId) : null;
-$values  = $editing ? array_map('strval', $editing) : ['role' => 'staff'];
+$values  = $editing ? array_map('strval', $editing) : ['role' => 'readonly'];
 $errors  = [];
 
 if (is_post()) {
@@ -27,7 +27,7 @@ if (is_post()) {
     }
 
     $self = $editing && $editId === $me;
-    $input = $self ? ['role' => 'super_admin'] + $_POST : $_POST;
+    $input = $self ? ['role' => 'admin'] + $_POST : $_POST;
     $active = $self || post('is_active') === '1';
     [$errors, $clean] = validate_admin($input, !$editing);
     $values = $input + ['is_active' => ''] + $values;
@@ -136,6 +136,15 @@ render('layout/admin_header', ['title' => t('nav.admins'), 'active' => 'admins']
                     <?php if ($editing): ?><a class="btn-secondary" href="<?= e(url('admin/admins.php')) ?>"><?= icon('close-line') ?><?= te('common.cancel') ?></a><?php endif; ?>
                 </div>
             </form>
+        </div></section>
+
+        <section class="card"><div class="card-body">
+            <h2 class="section-title"><?= icon('key', 'mr-2') ?><?= te('admins.roles_title') ?></h2>
+            <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                <?php foreach (ADMIN_ROLES as $r): ?>
+                    <div><dt class="font-medium"><?= te('role.' . $r) ?></dt><dd class="text-slate-600"><?= te('role_help.' . $r) ?></dd></div>
+                <?php endforeach; ?>
+            </dl>
         </div></section>
     </div>
 </div>

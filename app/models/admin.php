@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 const ADMIN_PASSWORD_MIN = 10;
 const ADMIN_PASSWORD_MAX = 72;   // bcrypt ignores anything beyond 72 bytes
-const ADMIN_ROLES = ['staff', 'super_admin'];
+const ADMIN_ROLES = ['admin', 'accounts', 'admission', 'readonly'];   // see ADMIN_PERMISSIONS
 const ACTIVITY_PER_PAGE = 30;
 
 /**
@@ -45,7 +45,7 @@ function change_own_password(array $admin, string $current, string $new, string 
 }
 
 /* ======================================================================
- * Managing other accounts (super admin only — pages enforce the role)
+ * Managing other accounts (needs the 'manage' permission — pages enforce it)
  * ==================================================================== */
 
 function admin_all(): array
@@ -120,7 +120,7 @@ function create_admin(array $d): string
 
 /**
  * Update another account (or your own name/email). Your own role and active flag cannot change, and
- * the actor must still be an active super admin at the moment of writing — so at least one always remains.
+ * the actor must still be an active admin at the moment of writing — so at least one always remains.
  * @return bool false when not allowed
  */
 function update_admin(int $id, array $d, bool $active, int $actorId): bool
@@ -129,12 +129,12 @@ function update_admin(int $id, array $d, bool $active, int $actorId): bool
     $pdo->beginTransaction();
     try {
         $supers = array_map('intval', array_column(
-            db_all("SELECT id FROM admins WHERE role = 'super_admin' AND is_active = 1 FOR UPDATE"),
+            db_all("SELECT id FROM admins WHERE role = 'admin' AND is_active = 1 FOR UPDATE"),
             'id'
         ));
         $target = admin_find($id);
         $self = $id === $actorId;
-        if (!$target || !in_array($actorId, $supers, true) || ($self && ($d['role'] !== 'super_admin' || !$active))) {
+        if (!$target || !in_array($actorId, $supers, true) || ($self && ($d['role'] !== 'admin' || !$active))) {
             $pdo->rollBack();
             return false;
         }

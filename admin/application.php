@@ -19,6 +19,9 @@ if (is_post()) {
     csrf_guard();
     switch (post('action')) {
         case 'status':
+            if (!admin_can('status.change', $admin)) {
+                http_error(403);
+            }
             $status = post('status');
             $remark = post('remark');
             if (!in_array($status, APPLICATION_STATUSES, true)) {
@@ -34,6 +37,9 @@ if (is_post()) {
 
         case 'verify':
         case 'reject':
+            if (!admin_can('payments.review', $admin)) {
+                http_error(403);
+            }
             $verify = post('action') === 'verify';
             $note   = $verify ? '' : post('note');
             if (!$verify && ($note === '' || mb_strlen($note) > 255)) {
@@ -48,6 +54,9 @@ if (is_post()) {
             break;
 
         case 'key':
+            if (!admin_can('keys.regenerate', $admin)) {
+                http_error(403);
+            }
             $key = regenerate_security_key($id);
             if ($key !== null) {
                 $_SESSION['issued_key'] = ['id' => $id, 'key' => $key];
@@ -199,6 +208,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
         </div>
 
         <div class="space-y-4">
+            <?php if (admin_can('status.change')): ?>
             <section class="card"><div class="card-body">
                 <h2 class="section-title"><?= icon('refresh', 'mr-2') ?><?= te('action.status_title') ?></h2>
                 <?php if ($app['payment_status'] !== 'verified'): ?>
@@ -216,6 +226,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                     <button type="submit" class="btn-primary w-full"><?= icon('check-circled') ?><?= te('action.status_save') ?></button>
                 </form>
             </div></section>
+            <?php endif; ?>
 
             <section class="card"><div class="card-body">
                 <h2 class="section-title"><?= icon('bank-alt', 'mr-2') ?><?= te('action.payment_title') ?></h2>
@@ -238,14 +249,14 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                 <?php if ((string)$app['doc_payment_path'] !== ''): ?>
                     <a class="mt-3 inline-block text-sm text-brand-700 hover:underline" href="<?= e($fileUrl('payment')) ?>" target="_blank" rel="noopener"><?= icon('eye', 'mr-1') ?><?= te('action.view_receipt') ?></a>
                 <?php endif; ?>
-                <?php if ($app['payment_status'] !== 'verified'): ?>
+                <?php if ($app['payment_status'] !== 'verified' && admin_can('payments.review')): ?>
                     <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.verify_confirm') ?>" class="mt-3">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="verify">
                         <button type="submit" class="btn-primary w-full"><?= icon('check-circled') ?><?= te('action.verify') ?></button>
                     </form>
                 <?php endif; ?>
-                <?php if ($app['payment_status'] === 'submitted'): ?>
+                <?php if ($app['payment_status'] === 'submitted' && admin_can('payments.review')): ?>
                     <form method="post" action="<?= e($action) ?>" data-confirm="<?= te('action.reject_confirm') ?>" class="mt-3 space-y-2 border-t border-slate-200 pt-3">
                         <?= csrf_field() ?>
                         <input type="hidden" name="action" value="reject">
@@ -258,6 +269,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                 <?php endif; ?>
             </div></section>
 
+            <?php if (admin_can('keys.regenerate')): ?>
             <section class="card"><div class="card-body">
                 <h2 class="section-title"><?= icon('key', 'mr-2') ?><?= te('action.key_title') ?></h2>
                 <p class="mb-3 text-sm text-slate-600"><?= e(t('action.key_issued', ['date' => format_date($app['key_issued_at'], true)])) ?></p>
@@ -267,6 +279,7 @@ render('layout/admin_header', ['title' => t('detail.title', ['no' => $app['appli
                     <button type="submit" class="btn-secondary w-full"><?= icon('key') ?><?= te('action.key_button') ?></button>
                 </form>
             </div></section>
+            <?php endif; ?>
         </div>
     </div>
 </div>

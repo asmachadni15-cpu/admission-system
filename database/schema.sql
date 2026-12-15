@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS admins (
     full_name     VARCHAR(100) NOT NULL,
     email         VARCHAR(120) NULL,
     password_hash VARCHAR(255) NOT NULL,
-    role          ENUM('super_admin','staff') NOT NULL DEFAULT 'staff',
+    role          ENUM('admin','accounts','admission','readonly') NOT NULL DEFAULT 'readonly',
     is_active     TINYINT(1) NOT NULL DEFAULT 1,
     last_login_at DATETIME NULL,
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

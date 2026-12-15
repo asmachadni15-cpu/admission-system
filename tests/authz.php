@@ -8,8 +8,8 @@ declare(strict_types=1);
  *   php -S localhost:8099 router.php                      # in another terminal
  *   php tests/authz.php [http://localhost:8099]
  *
- * It temporarily sets the security key of the first two demo applicants and creates a staff admin
- * ("authz_staff"); both are reset/removed at the end. Uses the dev database from app/config/config.php.
+ * It temporarily sets the security key of the first two demo applicants, changes the first one's status, fee
+ * and key while testing roles, and creates one admin per role (authz_*); all are reset/removed at the end. Uses the dev database from app/config/config.php.
  */
 if (PHP_SAPI !== 'cli') {
     exit('CLI only.');
@@ -77,10 +77,19 @@ $key = 'TESTKEY7';
 foreach ($apps as $a) {
     db_query('UPDATE applications SET security_key_hash = ? WHERE id = ?', [password_hash($key, PASSWORD_DEFAULT), $a['id']]);
 }
-db_query('DELETE FROM admins WHERE username = ?', ['authz_staff']);
-db_query("INSERT INTO admins (username, full_name, email, role, password_hash) VALUES ('authz_staff', 'Authz Staff', 'authz@example.invalid', 'staff', ?)",
-    [password_hash('StaffPass#123', PASSWORD_DEFAULT)]);
-db_query("DELETE FROM login_attempts WHERE identifier IN ('authz_staff', ?, ?, 'nobody')", [$A['ssc_year'] . ':' . $A['ssc_roll'], $B['ssc_year'] . ':' . $B['ssc_roll']]);
+const AUTHZ_ROLES = ['authz_admission' => 'admission', 'authz_accounts' => 'accounts', 'authz_readonly' => 'readonly'];
+$authzNames = array_keys(AUTHZ_ROLES);
+$marks = implode(',', array_fill(0, count($authzNames), '?'));
+db_query("DELETE FROM admins WHERE username IN ($marks)", $authzNames);
+foreach (AUTHZ_ROLES as $name => $role) {
+    db_query('INSERT INTO admins (username, full_name, email, role, password_hash) VALUES (?, ?, ?, ?, ?)',
+        [$name, 'Authz ' . $role, $name . '@example.invalid', $role, password_hash('StaffPass#123', PASSWORD_DEFAULT)]);
+}
+$cols = 'status, admin_remark, payment_status, payment_note, verified_by, verified_at, receipt_no';
+$origA = db_row("SELECT $cols FROM applications WHERE id = ?", [$A['id']]);
+$historyMax = (int)db_value('SELECT COALESCE(MAX(id), 0) FROM application_status_history');
+$activityMax = (int)db_value('SELECT COALESCE(MAX(id), 0) FROM activity_logs');
+db_query("DELETE FROM login_attempts WHERE identifier IN ($marks, ?, ?, 'nobody')", [...$authzNames, $A['ssc_year'] . ':' . $A['ssc_roll'], $B['ssc_year'] . ':' . $B['ssc_roll']]);
 
 try {
     echo "Anonymous visitor\n";
@@ -145,19 +154,71 @@ try {
     check('correct key is refused while locked', $r['code'] !== 302 || str_contains($r['location'], 'login.php'), "{$r['code']} {$r['location']}");
     db_query('DELETE FROM login_attempts WHERE identifier = ?', [$B['ssc_year'] . ':' . $B['ssc_roll']]);
 
-    echo "Staff admin (non-super)\n";
-    $js = $jar('staff');
-    $r = login($base, $js, '/admin/login.php', ['username' => 'authz_staff', 'password' => 'StaffPass#123']);
-    check('staff can log in', $r['code'] === 302 && !str_contains($r['location'], 'login.php'), "{$r['code']} {$r['location']}");
-    foreach (['index.php', 'applications.php', 'application.php?id=' . $A['id'], 'report.php'] as $p) {
-        check("staff can open /admin/$p", http($base, $js, 'GET', '/admin/' . $p)['code'] === 200);
+    echo "Admin roles\n";
+    /** POST an application-page action with a valid CSRF token; returns the HTTP status. */
+    $act = static function (string $jarFile, array $fields) use ($base, $A): int {
+        $page = http($base, $jarFile, 'GET', '/admin/application.php?id=' . $A['id']);
+        return http($base, $jarFile, 'POST', '/admin/application.php?id=' . $A['id'], $fields + ['_csrf' => csrf_from($page['body'])])['code'];
+    };
+    $row = static fn(): array => db_row("SELECT $cols FROM applications WHERE id = ?", [$A['id']]);
+    $keyHash = static fn(): string => (string)db_value('SELECT security_key_hash FROM applications WHERE id = ?', [$A['id']]);
+    $reset = static fn() => db_query("UPDATE applications SET status = ?, admin_remark = ?, payment_status = ?, payment_note = ?,
+        verified_by = ?, verified_at = ?, receipt_no = ? WHERE id = ?", [...array_values($origA), $A['id']]);
+    $jars = [];
+    foreach (AUTHZ_ROLES as $name => $role) {
+        $jars[$role] = $jar($role);
+        $r = login($base, $jars[$role], '/admin/login.php', ['username' => $name, 'password' => 'StaffPass#123']);
+        check("$role can log in", $r['code'] === 302 && !str_contains($r['location'], 'login.php'), "{$r['code']} {$r['location']}");
+        foreach (['index.php', 'applications.php', 'application.php?id=' . $A['id'], 'report.php', 'report.php?export=csv', 'print-form.php?id=' . $A['id'],
+                  'file.php?id=' . $A['id'] . '&type=payment'] as $p) {
+            check("$role can open /admin/$p", http($base, $jars[$role], 'GET', '/admin/' . $p)['code'] === 200);
+        }
+        foreach (['settings.php', 'admins.php', 'master.php', 'sessions.php', 'activity.php'] as $p) {
+            $r = http($base, $jars[$role], 'GET', '/admin/' . $p);
+            check("$role gets 403 on /admin/$p", $r['code'] === 403, (string)$r['code']);
+        }
+        $r = http($base, $jars[$role], 'POST', '/admin/application.php?id=' . $A['id'], ['status' => 'approved']);
+        check("$role POST without CSRF token -> 419", $r['code'] === 419, (string)$r['code']);
+        $export = http($base, $jars[$role], 'GET', '/admin/export.php')['code'];
+        check("$role export applicants: " . ($role === 'accounts' || $role === 'readonly' ? '403' : '200'), $export === ($role === 'accounts' || $role === 'readonly' ? 403 : 200), (string)$export);
+        $body = http($base, $jars[$role], 'GET', '/admin/application.php?id=' . $A['id'])['body'];
+        check("$role sees only its own action forms",
+            str_contains($body, 'value="status"') === ($role === 'admission')
+            && str_contains($body, 'value="verify"') === ($role !== 'readonly')
+            && str_contains($body, 'value="key"') === ($role === 'admission'));
     }
-    foreach (['settings.php', 'admins.php', 'master.php', 'sessions.php', 'activity.php'] as $p) {
-        $r = http($base, $js, 'GET', '/admin/' . $p);
-        check("staff gets 403 on /admin/$p", $r['code'] === 403, (string)$r['code']);
+
+    $before = $keyHash();
+    foreach (['readonly', 'accounts'] as $role) {
+        $code = $act($jars[$role], ['action' => 'status', 'status' => 'approved', 'expected' => $origA['status']]);
+        check("$role cannot change status (403, unchanged)", $code === 403 && $row()['status'] === $origA['status'], (string)$code);
+        $code = $act($jars[$role], ['action' => 'key']);
+        check("$role cannot issue a security key (403, unchanged)", $code === 403 && $keyHash() === $before, (string)$code);
     }
-    $r = http($base, $js, 'POST', '/admin/application.php?id=' . $A['id'], ['status' => 'approved']);
-    check('staff POST without CSRF token -> 419', $r['code'] === 419, (string)$r['code']);
+    $code = $act($jars['readonly'], ['action' => 'verify']);
+    check('readonly cannot verify a fee (403, unchanged)', $code === 403 && $row()['payment_status'] === $origA['payment_status'], (string)$code);
+    $code = $act($jars['readonly'], ['action' => 'reject', 'note' => 'x']);
+    check('readonly cannot reject a fee (403, unchanged)', $code === 403 && $row()['payment_status'] === $origA['payment_status'], (string)$code);
+
+    db_query("UPDATE applications SET payment_status = 'submitted', receipt_no = NULL WHERE id = ?", [$A['id']]);
+    $code = $act($jars['accounts'], ['action' => 'verify']);
+    $now = $row();
+    check('accounts can verify a fee and a receipt number is issued', $code === 302 && $now['payment_status'] === 'verified' && (string)$now['receipt_no'] !== '', (string)$code);
+    $reset();
+    db_query("UPDATE applications SET payment_status = 'submitted', receipt_no = NULL WHERE id = ?", [$A['id']]);
+    $code = $act($jars['accounts'], ['action' => 'reject', 'note' => 'blurry']);
+    check('accounts can reject a fee with a reason', $code === 302 && $row()['payment_status'] === 'rejected', (string)$code);
+    $reset();
+
+    $code = $act($jars['admission'], ['action' => 'status', 'status' => 'approved', 'expected' => $origA['status'], 'remark' => 'authz']);
+    check('admission can approve an application', $code === 302 && $row()['status'] === 'approved', (string)$code);
+    $reset();
+    db_query("UPDATE applications SET payment_status = 'submitted', receipt_no = NULL WHERE id = ?", [$A['id']]);
+    $code = $act($jars['admission'], ['action' => 'verify']);
+    check('admission can verify a fee', $code === 302 && $row()['payment_status'] === 'verified', (string)$code);
+    $reset();
+    $code = $act($jars['admission'], ['action' => 'key']);
+    check('admission can issue a security key', $code === 302 && $keyHash() !== $before, (string)$code);
 
     echo "Student session on student pages with deleted/changed key\n";
     $jd = $jar('d');
@@ -169,9 +230,13 @@ try {
     foreach ($apps as $a) {
         db_query('UPDATE applications SET security_key_hash = ? WHERE id = ?', [$a['security_key_hash'], $a['id']]);
     }
-    db_query("DELETE FROM login_attempts WHERE identifier IN ('authz_staff', ?, ?)", [$A['ssc_year'] . ':' . $A['ssc_roll'], $B['ssc_year'] . ':' . $B['ssc_roll']]);
-    db_query('DELETE FROM activity_logs WHERE admin_id IN (SELECT id FROM admins WHERE username = ?)', ['authz_staff']);
-    db_query('DELETE FROM admins WHERE username = ?', ['authz_staff']);
+    db_query('UPDATE applications SET status = ?, admin_remark = ?, payment_status = ?, payment_note = ?, verified_by = ?, verified_at = ?, receipt_no = ? WHERE id = ?',
+        [...array_values($origA), $A['id']]);
+    db_query('DELETE FROM application_status_history WHERE application_id = ? AND id > ?', [$A['id'], $historyMax]);
+    db_query("DELETE FROM login_attempts WHERE identifier IN ($marks, ?, ?)", [...$authzNames, $A['ssc_year'] . ':' . $A['ssc_roll'], $B['ssc_year'] . ':' . $B['ssc_roll']]);
+    db_query("DELETE FROM activity_logs WHERE admin_id IN (SELECT id FROM admins WHERE username IN ($marks))", $authzNames);
+    db_query("DELETE FROM activity_logs WHERE entity = 'application' AND entity_id = ? AND id > ?", [$A['id'], $activityMax]);
+    db_query("DELETE FROM admins WHERE username IN ($marks)", $authzNames);
     foreach (glob($tmp . '_*.jar') ?: [] as $f) {
         @unlink($f);
     }
