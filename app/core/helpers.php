@@ -29,7 +29,34 @@ function icon(string $name, string $class = ''): string
 /** Absolute URL path for an app path: url('student/login.php'). */
 function url(string $path = ''): string
 {
-    return rtrim((string)config('app.base_path', ''), '/') . '/' . ltrim($path, '/');
+    return base_path() . '/' . ltrim($path, '/');
+}
+
+/**
+ * URL prefix of the app without a trailing slash: '' at a domain root, '/admission-system' in a sub-folder.
+ * Set app.base_path in config.php to override the detection.
+ */
+function base_path(): string
+{
+    static $base = null;
+    return $base ??= rtrim((string)config('app.base_path', ''), '/')
+        ?: detect_base_path((string)($_SERVER['SCRIPT_NAME'] ?? ''), (string)($_SERVER['SCRIPT_FILENAME'] ?? ''), APP_ROOT);
+}
+
+/** Strip the script's path inside the project (e.g. '/admin/login.php') from its URL path. */
+function detect_base_path(string $scriptName, string $scriptFile, string $root): string
+{
+    $file = str_replace('\\', '/', (string)realpath($scriptFile));
+    $root = rtrim(str_replace('\\', '/', (string)realpath($root)), '/');
+    if ($file === '' || $root === '' || strncasecmp($file, $root . '/', strlen($root) + 1) !== 0) {
+        return '';
+    }
+    $inside = substr($file, strlen($root)); // '/admin/login.php'
+    if (strcasecmp(substr($scriptName, -strlen($inside)), $inside) !== 0) {
+        return '';
+    }
+    $prefix = substr($scriptName, 0, -strlen($inside));
+    return implode('/', array_map('rawurlencode', explode('/', $prefix)));
 }
 
 /** URL of a static asset, with a cache-busting version. */

@@ -3,7 +3,7 @@
 return [
     'app' => [
         'name'      => 'Feni Polytechnic Institute',
-        // URL path prefix if the app is not served from the domain root, e.g. '/admission'. Leave '' otherwise.
+        // URL path prefix, e.g. '/admission'. Leave '' to detect it automatically (domain root or sub-folder).
         'base_path' => '',
         'debug'     => false,           // true = show errors on screen (development only)
         'timezone'  => 'Asia/Dhaka',

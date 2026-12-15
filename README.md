@@ -20,7 +20,7 @@ Do this once on a new machine or server. A fresh clone has no `config.php`, beca
 3. **Serve the project folder itself as the web root.** Only `index.php`, `admin/`, `admission/`, `student/`, `api/` and `assets/` are reachable; everything else returns 404.
    - Laravel Herd: `http://admission-system.test` (uses `LocalValetDriver.php`)
    - PHP built-in server, from the project folder: `php -S localhost:8000 router.php`. **Never run it without `router.php`**, or `.git`, logs and uploads can be downloaded.
-   - Apache / cPanel: the included `.htaccess` applies the rule (needs `mod_rewrite` and `AllowOverride All`). In a sub-folder, set `app.base_path` in `config.php`, e.g. `'/admission'`.
+   - Apache / cPanel: the included `.htaccess` applies the rule (needs `mod_rewrite` and `AllowOverride All`). A sub-folder such as `htdocs/admission-system` is detected automatically; set `app.base_path` in `config.php` only if links come out wrong.
    - Nginx ignores `.htaccess`: allow only the paths above in the server block (see `app/core/webroot.php`).
 4. **Storage:** `storage/uploads` and `storage/logs` must be writable by the web server. They are created automatically if the parent folder is writable, and they are blocked from web access on purpose.
 5. **Check it works:** open the home page, then sign in at `/admin/login.php`. Under **Sessions & fee**, make sure the active session's open/close dates cover today and the fee is right. The seed dates are fixed, and outside them the home page shows admission as closed. Review **Settings** (institute name, address, admission instructions).
