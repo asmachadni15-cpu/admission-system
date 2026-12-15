@@ -41,6 +41,7 @@ render('layout/print_header', ['title' => $app['application_no'], 'heading' => t
             <div><dt class="inline text-slate-600"><?= te('success.app_no') ?>:</dt> <dd class="inline text-base font-bold"><?= e($app['application_no']) ?></dd></div>
             <div><dt class="inline text-slate-600"><?= te('admission.session') ?>:</dt> <dd class="inline font-semibold"><?= e(bn_digits($app['session_title'])) ?></dd></div>
             <div><dt class="inline text-slate-600"><?= te('doc.applied_on') ?>:</dt> <dd class="inline font-semibold"><?= e($date($app['created_at'])) ?></dd></div>
+            <div><dt class="inline text-slate-600"><?= te('doc.app_status') ?>:</dt> <dd class="inline font-bold"><?= te('status.' . $app['status']) ?></dd></div>
             <div class="pt-3 text-base"><dt class="inline text-slate-600"><?= te('field.department_id') ?>:</dt> <dd class="inline font-bold text-ink-700"><?= e($app['department_bn']) ?></dd></div>
             <div class="text-base"><dt class="inline text-slate-600"><?= te('field.shift_id') ?>:</dt> <dd class="inline font-bold text-ink-700"><?= e($app['shift_bn']) ?></dd></div>
         </dl>

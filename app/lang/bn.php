@@ -186,6 +186,7 @@ return [
     'doc.phone'          => 'ফোন',
     'doc.email'          => 'ইমেইল',
     'doc.applied_on'     => 'আবেদনের তারিখ',
+    'doc.app_status'     => 'আবেদনের অবস্থা',
     'doc.receipt_no'     => 'রিসিপ্ট নম্বর',
     'doc.issued_on'      => 'ইস্যুর তারিখ',
     'doc.description'    => 'বিবরণ',
