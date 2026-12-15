@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Application detail + the three admin actions: change status, review payment, new security key.
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admission.php';
 require_once APP_PATH . '/models/application.php';
 require_once APP_PATH . '/models/payment.php';

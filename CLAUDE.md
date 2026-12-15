@@ -18,25 +18,25 @@ Online admission system for **Feni Polytechnic Institute**. Applicants register 
 
 ## Directory layout
 ```
-admission-system/
+admission-system/           # web document root (only the paths marked "web" are reachable)
 ├── CLAUDE.md / FEATURES.md
+├── .htaccess, router.php, LocalValetDriver.php   # block everything not marked "web"
+├── index.php               # web: home
+├── admission/              # web: register, success
+├── student/                # web: login, dashboard, status, print form, print receipt, logout
+├── admin/                  # web: login, dashboard, applications, settings, ...
+├── assets/                 # web: css (compiled tailwind), js, img, fonts; uploads are NOT here
+├── api/                    # web: small JSON endpoints used by vanilla JS (if needed)
 ├── database/
 │   ├── schema.sql          # tables + indexes
 │   └── seed.sql            # departments, shifts, boards, default admin
 ├── app/                    # NOT web-accessible
 │   ├── config/             # config.php (gitignored), config.example.php
-│   ├── core/               # db.php, session.php, csrf.php, auth.php, validator.php, helpers.php, upload.php
+│   ├── core/               # db.php, session.php, csrf.php, auth.php, validator.php, helpers.php, upload.php, webroot.php
 │   ├── lang/               # bn.php (student strings), en.php (admin strings)
 │   ├── models/             # one file per table group, PDO queries only
 │   └── views/              # partials: layout header/footer per panel
-├── public/                 # web document root
-│   ├── index.php           # home
-│   ├── admission/          # register, success
-│   ├── student/            # login, dashboard, status, print form, print receipt, logout
-│   ├── admin/              # login, dashboard, applications, settings, ...
-│   ├── assets/             # css (compiled tailwind), js, img, fonts, uploads are NOT here
-│   └── api/                # small JSON endpoints used by vanilla JS (if needed)
-└── storage/uploads/        # photos/documents, outside web root, served via PHP gate
+└── storage/uploads/        # NOT web-accessible: photos/documents, served via PHP gate
 ```
 
 ## Conventions
@@ -53,7 +53,7 @@ admission-system/
 - Admin passwords: `password_hash(PASSWORD_ARGON2ID|BCRYPT)` / `password_verify`. Student security key is **auto-generated** (random via `random_int`) after registration, shown once with a copy button, stored hashed the same way, never recoverable (admin can regenerate).
 - `session_regenerate_id(true)` on login; cookies `HttpOnly`, `SameSite=Lax`, `Secure` when HTTPS; separate session names for student and admin (`FPI_STU`, `FPI_ADM`).
 - Login rate limiting (table `login_attempts`, lockout after 5 fails / 15 min per IP + identifier).
-- Uploads: validate MIME with `finfo`, size limit, extension whitelist, random filenames, stored outside web root.
+- Uploads: validate MIME with `finfo`, size limit, extension whitelist, random filenames, stored in `storage/` (blocked from web access).
 - Authorisation check at top of every protected page (`require_student()` / `require_admin()`); students may only access their own record (derive ID from session, never from request).
 - Security headers (CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy) set in a shared bootstrap.
 - Secrets only in `app/config/config.php` (gitignored).
@@ -65,8 +65,8 @@ admission-system/
 - Data fields that need both languages (names) are stored in separate `_bn` / `_en` columns.
 
 **Frontend**
-- Tailwind compiled with the **Tailwind standalone CLI** into `public/assets/css/app.css` (committed build output; source `src/input.css`, config `tailwind.config.js`). No Node toolchain required.
-- Vanilla JS in `public/assets/js/`, ES modules, no inline `<script>` bodies (CSP). Progressive enhancement: forms must work without JS.
+- Tailwind compiled with the **Tailwind standalone CLI** into `assets/css/app.css` (committed build output; source `src/input.css`, config `tailwind.config.js`). No Node toolchain required.
+- Vanilla JS in `assets/js/`, ES modules, no inline `<script>` bodies (CSP). Progressive enhancement: forms must work without JS.
 - Icons: **IcoFont**, self-hosted (`assets/css/icofont.min.css`), via the `icon('name')` PHP helper. Icons are decorative: always pair them with text or an `aria-label`.
 - Accessible: labels on all inputs, visible focus, sufficient contrast, mobile-first responsive.
 
@@ -80,6 +80,6 @@ admission-system/
 3. Keep code simple and readable; avoid speculative abstractions. No new dependencies without asking.
 4. After each phase: summarise what was built, how to run/test it, and anything deferred.
 5. Do not commit unless asked. Never commit `config.php`, uploads, or real data.
-6. Local run: `php -S localhost:8000 -t public` (PHP built-in server) with a local MySQL database. See [README.md](README.md).
-7. Dev environment: Laravel Herd (PHP 8.4 at `%USERPROFILE%\.config\herd\bin\php84\php.exe`, not on PATH) + MySQL on 3306. There is no `mysql` CLI; use `php database/install.php` or PDO scripts. Rebuild CSS after changing views/classes: `tools/tailwindcss.exe -i src/input.css -o public/assets/css/app.css --minify`.
-8. Pages declare `const PANEL = 'public'|'student'|'admin';` then `require __DIR__ . '/../app/bootstrap.php';`. Use `render('layout/site_header', ['title' => ...])` / `render('layout/admin_header', [...])` and the matching footer.
+6. Local run: `php -S localhost:8000 router.php` (PHP built-in server, from the project root) with a local MySQL database. See [README.md](README.md).
+7. Dev environment: Laravel Herd (PHP 8.4 at `%USERPROFILE%\.config\herd\bin\php84\php.exe`, not on PATH) + MySQL on 3306. There is no `mysql` CLI; use `php database/install.php` or PDO scripts. Rebuild CSS after changing views/classes: `tools/tailwindcss.exe -i src/input.css -o assets/css/app.css --minify`.
+8. Pages declare `const PANEL = 'public'|'student'|'admin';` then `require __DIR__ . '/../app/bootstrap.php';` (`'/app/bootstrap.php'` in the root `index.php`). Use `render('layout/site_header', ['title' => ...])` / `render('layout/admin_header', [...])` and the matching footer.

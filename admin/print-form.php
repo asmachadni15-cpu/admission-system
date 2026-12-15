@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Admission form of any applicant: /admin/print-form.php?id=123
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
 
 require_admin();

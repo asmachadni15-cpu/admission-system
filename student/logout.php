@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const PANEL = 'student';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 
 if (!is_post()) {
     redirect('student/');

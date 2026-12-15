@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Money receipt (printable). Access rule: own application, only after the payment is verified.
 const PANEL = 'student';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
 require_once APP_PATH . '/models/payment.php';
 

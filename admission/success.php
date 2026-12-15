@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const PANEL = 'public';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 
 // The security key is shown exactly once: pull it out of the session and forget it.
 $done = $_SESSION['admission_done'] ?? null;

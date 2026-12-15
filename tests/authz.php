@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Authorization / security smoke tests against a running server (needs the curl extension).
  *
  *   php database/demo.php --count=5                      # needs at least 2 demo applicants
- *   php -S localhost:8099 -t public                      # in another terminal
+ *   php -S localhost:8099 router.php                      # in another terminal
  *   php tests/authz.php [http://localhost:8099]
  *
  * It temporarily sets the security key of the first two demo applicants and creates a staff admin
@@ -93,11 +93,12 @@ try {
         $r = http($base, $jar('anon'), 'GET', '/admin/' . $p);
         check("/admin/$p redirects to admin login", $r['code'] === 302 && str_contains($r['location'], 'admin/login.php'), "{$r['code']} {$r['location']}");
     }
-    $r = http($base, $jar('anon'), 'GET', '/storage/uploads/' . $A['photo_path']);
-    check('uploads are not directly reachable', !str_starts_with($r['body'], "\x89PNG") && !str_contains($r['headers'], 'image/'));
-    $r = http($base, $jar('anon'), 'GET', '/app/config/config.php');
-    check('app/config is not reachable', !str_contains($r['body'], "'db'") && !str_contains($r['body'], '<?php'));
-
+    foreach (['/storage/uploads/' . $A['photo_path'], '/storage/logs/php-error.log', '/app/config/config.php', '/app/bootstrap.php',
+              '/database/schema.sql', '/database/install.php', '/tests/authz.php', '/.git/config', '/.gitignore', '/README.md',
+              '/router.php', '/LocalValetDriver.php', '/src/input.css', '/applications-2026-01-01.csv', '/assets/../app/config/config.php'] as $p) {
+        $r = http($base, $jar('anon'), 'GET', $p);
+        check("$p is not reachable", $r['code'] === 404, (string)$r['code']);
+    }
     echo "Security headers\n";
     $r = http($base, $jar('fresh'), 'GET', '/student/login.php');
     check('X-Powered-By is hidden', stripos($r['headers'], 'X-Powered-By') === false);

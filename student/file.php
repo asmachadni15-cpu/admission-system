@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Streams one of the logged-in student's OWN uploaded files: /student/file.php?type=photo|confirmation|transcript|payment
 const PANEL = 'student';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admission.php';
 
 $student = require_student();

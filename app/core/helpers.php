@@ -35,7 +35,7 @@ function url(string $path = ''): string
 /** URL of a static asset, with a cache-busting version. */
 function asset(string $path): string
 {
-    $file = APP_ROOT . '/public/assets/' . ltrim($path, '/');
+    $file = APP_ROOT . '/assets/' . ltrim($path, '/');
     $v = is_file($file) ? '?v=' . filemtime($file) : '';
     return url('assets/' . ltrim($path, '/')) . $v;
 }

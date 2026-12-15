@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const PANEL = 'student';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admission.php';
 require_once APP_PATH . '/models/application.php';
 require_once APP_PATH . '/models/payment.php';

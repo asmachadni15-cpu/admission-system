@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 
 if (current_admin() !== null) {
     redirect('admin/');

@@ -1,0 +1,7 @@
+# The project folder is the web root: allow only the pages and assets, 404 everything else.
+# Keep in step with app/core/webroot.php. Requires mod_rewrite (without it Apache returns 500, not your files).
+Options -Indexes
+DirectoryIndex index.php
+
+RewriteEngine On
+RewriteRule !^(?:\.well-known/.*|(?:index\.php|(?:admin|admission|student|api)(?:/(?:[a-z0-9-]+\.php)?)?|assets/(?:css|js|img|fonts)/[A-Za-z0-9_-][A-Za-z0-9._-]*)?)$ - [R=404,L]

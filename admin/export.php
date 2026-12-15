@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // CSV download of the applications matching the list filters (same query string as applications.php).
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
 
 require_admin();

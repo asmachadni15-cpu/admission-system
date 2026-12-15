@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Activity log viewer (read only).
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admin.php';
 
 require_admin('super_admin');

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Admission sessions: fee, open/close dates, which one is active.
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/master.php';
 
 require_admin('super_admin');

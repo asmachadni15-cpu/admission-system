@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 /**
- * Shared bootstrap. Every public/*.php page does:
+ * Shared bootstrap. Every web page (index.php, admin/, admission/, student/) does:
  *     const PANEL = 'student';   // 'public' | 'student' | 'admin'  (before the require)
- *     require __DIR__ . '/../app/bootstrap.php';
+ *     require __DIR__ . '/../app/bootstrap.php';   // '/app/...' from the root index.php
  */
 
 if (!defined('PANEL')) {

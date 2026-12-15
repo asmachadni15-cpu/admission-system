@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Admin accounts: create, edit, disable, reset password. Super admins only.
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admin.php';
 
 $admin   = require_admin('super_admin');

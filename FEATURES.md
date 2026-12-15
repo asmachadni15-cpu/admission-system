@@ -158,5 +158,5 @@ Legend: `[x]` done · `[ ]` to do. Update this list at the end of every phase.
 4. **Tailwind:** standalone CLI build.
 5. **Departments:** Civil, Electrical, Power, Architecture, Mechanical, Computer Science & Technology (Bangla names seeded too).
 6. **Shifts:** Morning, Day.
-7. **Branding:** `logo.png` in project root (copied to `public/assets/img/`). Palette from the logo: green primary, red secondary/alerts, navy text/borders, white background.
+7. **Branding:** `logo.png` in project root (copied to `assets/img/`). Palette from the logo: green primary, red secondary/alerts, navy text/borders, white background.
 8. Extra fields (photo, GPA, present/permanent address, waitlist, admin roles) are kept as listed above.

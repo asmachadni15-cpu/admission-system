@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Streams an applicant's uploaded file to a logged-in admin: /admin/file.php?id=123&type=photo|confirmation|transcript|payment
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/admission.php';
 
 require_admin();

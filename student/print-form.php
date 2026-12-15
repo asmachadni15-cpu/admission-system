@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Admission form (printable). Access rule: logged-in student, own application only.
 const PANEL = 'student';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
 
 $app = application_detail((int)require_student()['id']);   // id from the session only

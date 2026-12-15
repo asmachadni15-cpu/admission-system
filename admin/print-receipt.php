@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 // Money receipt of any applicant with a verified payment: /admin/print-receipt.php?id=123 (application id)
 const PANEL = 'admin';
-require __DIR__ . '/../../app/bootstrap.php';
+require __DIR__ . '/../app/bootstrap.php';
 require_once APP_PATH . '/models/application.php';
 require_once APP_PATH . '/models/payment.php';
 

@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
 @source "../app/views";
-@source "../public";
+@source "../index.php";
+@source "../admin";
+@source "../admission";
+@source "../student";
+@source "../assets/js";
 @source "../app/core";
 
 /* ---------- Fonts (self-hosted) ---------- */
